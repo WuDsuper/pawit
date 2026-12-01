@@ -337,7 +337,7 @@ const S = {settings:{}, indicators:[], works:[], challenges:[], scores:[], year:
 
 /* ===================== เชื่อมต่อเซิร์ฟเวอร์ ===================== */
 /* วาง URL ของ Apps Script Web App (ลงท้ายด้วย /exec) ไว้ที่นี่ หากเว้นว่าง ระบบจะทำงานในโหมดตัวอย่าง */
-const API_URL = '';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwE7eA7PE8vX0V6rx0fkB5MXV_bcP9o6ZgbseNBb5UqV-VJldmTf47diwEVfUydHehXrQ/exec';
 const DEMO = !API_URL;
 let TOKEN = '';
 function store(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return null; } }
