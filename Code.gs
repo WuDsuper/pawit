@@ -68,21 +68,68 @@ const DEFAULT_SETTINGS = [
   ['workload', 'ภาระงาน', 'เต็มเวลา'],
   ['supervisor', 'ผู้บังคับบัญชา', ''],
   ['fiscalYear', 'ปีงบประมาณปัจจุบัน', String(currentFiscalYear_())],
-  ['folderId', 'รหัสโฟลเดอร์ Drive เก็บไฟล์หลักฐาน', '']
+  ['folderId', 'รหัสโฟลเดอร์ Drive เก็บภาพประกอบและไฟล์หลักฐาน', '1Hu4egFGM04TXUf4A6BQkRU6NctcogU5_']
 ];
 
-/* ---------------- Web App ---------------- */
+/* ---------------- Web App (API สำหรับหน้าเว็บบน GitHub Pages) ---------------- */
 
-function doGet() {
-  setup();
-  return HtmlService.createTemplateFromFile('Index')
-    .evaluate()
-    .setTitle(APP_TITLE)
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+/** โฟลเดอร์ Google Drive สำหรับเก็บภาพประกอบและไฟล์หลักฐาน */
+const DEFAULT_FOLDER_ID = '1Hu4egFGM04TXUf4A6BQkRU6NctcogU5_';
+
+/** รหัสผ่านเริ่มต้น ควรเปลี่ยนในหน้าตั้งค่าของระบบหลังติดตั้ง */
+const DEFAULT_PASSWORD = '123456';
+
+const ACTIONS = {
+  getInitialData: getInitialData,
+  saveRecord: saveRecord,
+  deleteRecord: deleteRecord,
+  saveSettings: saveSettings,
+  saveIndicators: saveIndicators,
+  saveScore: saveScore,
+  uploadFile: uploadFile,
+  changePassword: changePassword
+};
+
+function doGet(e) {
+  return json_({ ok: true, app: APP_TITLE, message: 'API พร้อมใช้งาน' });
 }
 
-/** เรียกครั้งแรกเพื่อสร้างชีตทั้งหมด (doGet เรียกให้อัตโนมัติ) */
+function doPost(e) {
+  try {
+    const req = JSON.parse(e.postData.contents || '{}');
+    if (req.action === 'login') {
+      checkPassword_(req.token);
+      return json_({ ok: true, data: true });
+    }
+    const fn = ACTIONS[req.action];
+    if (!fn) throw new Error('ไม่พบคำสั่ง ' + req.action);
+    checkPassword_(req.token);
+    return json_({ ok: true, data: fn.apply(null, req.args || []) });
+  } catch (err) {
+    return json_({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function getPassword_() {
+  return PropertiesService.getScriptProperties().getProperty('APP_PASSWORD') || DEFAULT_PASSWORD;
+}
+
+function checkPassword_(token) {
+  if (String(token || '') !== getPassword_()) throw new Error('รหัสผ่านไม่ถูกต้อง');
+}
+
+function changePassword(oldPass, newPass) {
+  if (String(oldPass) !== getPassword_()) throw new Error('รหัสผ่านเดิมไม่ถูกต้อง');
+  if (!newPass || String(newPass).length < 6) throw new Error('รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร');
+  PropertiesService.getScriptProperties().setProperty('APP_PASSWORD', String(newPass));
+  return true;
+}
+
+/** เรียกครั้งแรกเพื่อสร้างชีตทั้งหมด (ระบบเรียกให้อัตโนมัติทุกครั้งที่มีการใช้งาน) */
 function setup() {
   Object.keys(SH).forEach(function (k) { sheet_(k); });
   const ind = sheet_('IND');
@@ -104,6 +151,7 @@ function onOpen() {
 /* ---------------- API ---------------- */
 
 function getInitialData() {
+  setup();
   return {
     settings: getSettings_(),
     indicators: readAll_('IND').map(function (r) { r.aspect = Number(r.aspect); return r; }),
@@ -203,7 +251,7 @@ function uploadFile(file) {
   } catch (e) {
     // บางโดเมนไม่อนุญาตให้แชร์สาธารณะ ไฟล์จะยังคงใช้งานได้ภายในองค์กร
   }
-  return { url: f.getUrl(), name: f.getName() };
+  return { url: f.getUrl(), id: f.getId(), name: f.getName() };
 }
 
 /* ---------------- Helpers ---------------- */
@@ -267,13 +315,12 @@ function getSettings_() {
 }
 
 function getFolder_() {
-  const s = getSettings_();
-  if (s.folderId) {
-    try { return DriveApp.getFolderById(s.folderId); } catch (e) { /* สร้างใหม่ด้านล่าง */ }
+  const id = getSettings_().folderId || DEFAULT_FOLDER_ID;
+  try {
+    return DriveApp.getFolderById(id);
+  } catch (e) {
+    throw new Error('ไม่สามารถเข้าถึงโฟลเดอร์ Drive รหัส ' + id + ' กรุณาตรวจสอบสิทธิ์ของบัญชีที่ติดตั้งระบบ');
   }
-  const folder = DriveApp.createFolder('หลักฐานระบบเก็บงาน PA ศึกษานิเทศก์');
-  saveSettings({ folderId: folder.getId() });
-  return folder;
 }
 
 function clean_(v) {

@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>ระบบเก็บงาน PA ศึกษานิเทศก์</title>
@@ -39,7 +38,7 @@ input,select,textarea,button{font:inherit;color:inherit}
 .nav a svg{width:20px;height:20px;flex-shrink:0}
 .nav a:hover{background:#f3f0ff;color:#6d28d9}
 .nav a.on{background:var(--brand);color:#fff;box-shadow:0 8px 20px -8px rgba(124,58,237,.7)}
-.side .foot{margin-top:auto;font-size:12px;color:var(--muted);padding:8px}
+.side .foot{font-size:12px;color:var(--muted);padding:8px}
 .main{flex:1;min-width:0;padding:22px 28px 90px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
 .top h2{font-size:24px;font-weight:600}
@@ -191,10 +190,24 @@ label.l em{color:#db2777;font-style:normal}
 .loader p{font-family:Prompt;color:#6d28d9;text-align:center}
 @keyframes sp{to{transform:rotate(360deg)}}
 .fab{display:none}
+.login{position:fixed;inset:0;z-index:95;display:none;place-items:center;padding:20px;background:linear-gradient(135deg,#7c3aed 0%,#db2777 55%,#f97316 100%)}
+.login.show{display:grid}
+.login .box{background:#fff;border-radius:26px;padding:34px 30px;width:100%;max-width:400px;box-shadow:0 30px 60px -20px rgba(30,27,75,.55);text-align:center}
+.login .mark{width:64px;height:64px;border-radius:20px;background:var(--brand);color:#fff;display:grid;place-items:center;margin:0 auto 14px;font-family:Prompt;font-weight:700;font-size:22px}
+.login h2{font-size:21px}
+.login p{color:var(--muted);font-size:14px;margin:6px 0 20px}
+.login .err{color:#dc2626;font-size:13.5px;min-height:20px;margin-top:10px}
+.demo{background:#fef3c7;color:#92400e;border-radius:14px;padding:10px 14px;font-size:13.5px;margin-bottom:16px}
+.wimg{display:block;width:100%;height:170px;object-fit:cover;background:#f3f0ff}
+.rimg{width:90px;height:64px;object-fit:cover;border-radius:6px;display:block;margin-top:4px}
+.logout{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:13px;cursor:pointer;color:#6b7280;font-family:Prompt;font-size:14px;border:0;background:none;width:100%}
+.logout:hover{background:#fef2f2;color:#dc2626}
+.logout svg{width:20px;height:20px}
 
 /* Responsive */
 @media (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:860px){
+  .logout{display:none}
   .side{position:fixed;bottom:0;top:auto;left:0;right:0;width:100%;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:40;border-right:0;border-top:1px solid var(--line);background:rgba(255,255,255,.95)}
   .logo,.side .foot{display:none}
   .nav{flex-direction:row;width:100%;justify-content:space-between;gap:2px}
@@ -236,7 +249,9 @@ label.l em{color:#db2777;font-style:normal}
   <aside class="side">
     <div class="logo"><div class="mark">PA</div><h1>ระบบเก็บงาน PA<small>ตำแหน่งศึกษานิเทศก์</small></h1></div>
     <nav class="nav" id="nav"></nav>
-    <div class="foot">อ้างอิงหลักเกณฑ์ ว 11/2564<br>สำนักงาน ก.ค.ศ.<br><br>พัฒนาระบบโดย<br>นายสรวิศ จันพุ่ม ศึกษานิเทศก์<br>สพป.นครศรีธรรมราช เขต 1</div>
+    <div style="margin-top:auto"></div>
+    <button class="logout" id="btnOut" onclick="logout()"></button>
+    <div class="foot" style="margin-top:0">อ้างอิงหลักเกณฑ์ ว 11/2564<br>สำนักงาน ก.ค.ศ.<br><br>พัฒนาระบบโดย<br>นายสรวิศ จันพุ่ม ศึกษานิเทศก์<br>สพป.นครศรีธรรมราช เขต 1</div>
   </aside>
   <main class="main">
     <div class="top">
@@ -253,6 +268,14 @@ label.l em{color:#db2777;font-style:normal}
 
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
+<div class="login" id="login"><form class="box" onsubmit="doLogin(event)">
+  <div class="mark">PA</div><h2>ระบบเก็บงาน PA ศึกษานิเทศก์</h2><p>กรอกรหัสผ่านเพื่อเข้าใช้งานระบบ</p>
+  <input class="inp" type="password" id="pw" placeholder="รหัสผ่าน" autocomplete="current-password" style="text-align:center;font-size:16px">
+  <label style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px;font-size:13.5px;color:#4b5563"><input type="checkbox" id="remember" checked style="accent-color:#7c3aed">จดจำการเข้าสู่ระบบบนอุปกรณ์นี้</label>
+  <button class="btn btn-p" style="width:100%;margin-top:16px;padding:12px">เข้าสู่ระบบ</button>
+  <div class="err" id="loginErr"></div>
+  <div style="font-size:12px;color:#9ca3af;margin-top:8px">พัฒนาระบบโดย นายสรวิศ จันพุ่ม ศึกษานิเทศก์</div>
+</form></div>
 <div class="loader show" id="loader"><div><div class="spin"></div><p id="loadTxt">กำลังโหลดข้อมูล</p></div></div>
 
 <script>
@@ -278,6 +301,8 @@ const I = {
   print:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
   save:'<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8M7 21v-7h10v7"/>',
   star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
 };
 const ic = (n, s) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${s||2}" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
@@ -311,14 +336,47 @@ const S = {settings:{}, indicators:[], works:[], challenges:[], scores:[], year:
   f:{q:'',aspect:'',indicator:'',status:''}, asm:null};
 
 /* ===================== เชื่อมต่อเซิร์ฟเวอร์ ===================== */
+/* วาง URL ของ Apps Script Web App (ลงท้ายด้วย /exec) ไว้ที่นี่ หากเว้นว่าง ระบบจะทำงานในโหมดตัวอย่าง */
+const API_URL = '';
+const DEMO = !API_URL;
+let TOKEN = '';
+function store(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return null; } }
+async function call(action, args, token){
+  const r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({action, args, token: token === undefined ? TOKEN : token})});
+  const j = await r.json();
+  if(!j.ok){ if(/รหัสผ่านไม่ถูกต้อง/.test(j.error) && action !== 'login'){ logout(true); } throw j.error; }
+  return j.data;
+}
 function api(fn, ...args){
-  return new Promise((res, rej) => {
-    if (window.google && google.script && google.script.run) {
-      google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(e && e.message ? e.message : e))[fn](...args);
-    } else {
-      setTimeout(() => { try { res(MOCK[fn](...args)); } catch(e){ rej(e.message); } }, 250);
-    }
-  });
+  if(!DEMO) return call(fn, args).catch(e => { throw (e && e.message) ? e.message : e; });
+  return new Promise((res, rej) => setTimeout(() => { try { res(MOCK[fn](...args)); } catch(e){ rej(e.message); } }, 250));
+}
+async function doLogin(ev){
+  if(ev) ev.preventDefault();
+  const pw = $('pw').value; $('loginErr').textContent = '';
+  if(!pw){ $('loginErr').textContent = 'กรุณากรอกรหัสผ่าน'; return; }
+  loading(true, 'กำลังตรวจสอบรหัสผ่าน');
+  try{
+    await call('login', [], pw);
+    TOKEN = pw;
+    if($('remember').checked) store('pa_token', pw); else store('pa_token', null);
+    $('login').classList.remove('show'); $('pw').value = '';
+    await init();
+  }catch(e){ $('loginErr').textContent = String(e && e.message ? e.message : e).replace('Failed to fetch','เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบ API_URL'); loading(false); }
+}
+function logout(expired){
+  TOKEN = ''; store('pa_token', null); closeModal();
+  $('login').classList.add('show'); loading(false);
+  if(expired === true) $('loginErr').textContent = 'กรุณาเข้าสู่ระบบอีกครั้ง';
+}
+async function start(){
+  if(DEMO){ await init(); return; }
+  const t = store('pa_token');
+  if(t){
+    try{ await call('login', [], t); TOKEN = t; await init(); return; }catch(e){ store('pa_token', null); }
+  }
+  loading(false); $('login').classList.add('show'); setTimeout(() => $('pw').focus(), 100);
 }
 
 /* ===================== เครื่องมือ ===================== */
@@ -340,6 +398,8 @@ function chalY(){ return S.challenges.filter(c => String(c.year) === String(S.ye
 function loading(on, txt){ $('loader').classList.toggle('show', on); if(txt) $('loadTxt').textContent = txt; }
 let tt;
 function toast(msg, type){ const t=$('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(tt); tt=setTimeout(()=>t.className='toast',2800); }
+function driveId(u){ const m = String(u||'').match(/\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})/); return m ? (m[1]||m[2]) : ''; }
+function thumb(u, w){ const id = driveId(u); return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w${w||800}` : (/\.(jpe?g|png|gif|webp)(\?|$)/i.test(u) ? u : ''); }
 function isUrl(u){ return /^https?:\/\//i.test(String(u||'').trim()); }
 
 /* ===================== เริ่มต้น ===================== */
@@ -355,6 +415,8 @@ async function init(){
 function buildNav(){
   $('nav').innerHTML = VIEWS.map(v => `<a data-v="${v.id}" onclick="go('${v.id}')">${ic(v.i)}<span>${v.t}</span></a>`).join('');
   $('fab').innerHTML = ic('plus',2.5);
+  $('btnOut').innerHTML = DEMO ? '' : ic('out') + 'ออกจากระบบ';
+  $('btnOut').style.display = DEMO ? 'none' : '';
 }
 function buildYears(){
   const ys = new Set([String(S.year), S.settings.fiscalYear]);
@@ -412,7 +474,7 @@ function vDash(){
   const chHtml = cs.length ? cs.map(c => `<div style="display:flex;gap:14px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)">${ring(+c.progress||0, 56)}<div style="min-width:0"><div style="font-weight:600;font-size:14px">${esc(c.title)}</div><div class="sub" style="font-size:12.5px;color:var(--muted)">ผลงานที่เชื่อมโยง ${S.works.filter(w=>w.challengeId===c.id).length} รายการ</div></div></div>`).join('')
     : `<p style="color:var(--muted);font-size:14px">ยังไม่ได้บันทึกประเด็นท้าทายของปีนี้</p>`;
 
-  $('view').innerHTML = `
+  $('view').innerHTML = (DEMO ? `<div class="demo">โหมดตัวอย่าง: ยังไม่ได้เชื่อมต่อ Google Sheet ข้อมูลที่แสดงเป็นข้อมูลจำลอง กรุณากำหนด API_URL ในไฟล์ index.html</div>` : '') + `
   <div class="hero"><h3>สวัสดี ${esc(S.settings.name || 'ศึกษานิเทศก์')}</h3>
     <p>${esc(S.settings.position||'ศึกษานิเทศก์')}${rank && rank!=='ไม่มีวิทยฐานะ' ? ' วิทยฐานะ'+esc(rank) : ''}${S.settings.agency ? ' '+esc(S.settings.agency) : ''}</p>
     ${lv ? `<span class="lv">ระดับการปฏิบัติที่คาดหวัง: ${esc(lv)}</span>` : ''}</div>
@@ -468,7 +530,8 @@ function renderWorks(){
   if(!list.length){ $('wlist').innerHTML = `<div class="card">${emptyBox('ไม่พบผลงาน','ลองเปลี่ยนตัวกรอง หรือกดปุ่มเพิ่มผลงานเพื่อบันทึกรายการใหม่')}</div>`; return; }
   $('wlist').innerHTML = `<p style="color:var(--muted);font-size:13.5px;margin-bottom:10px">พบ ${list.length} รายการ</p><div class="grid g3">` + list.map(w => {
     const a = aspOf(w.indicator), ind = indOf(w.indicator);
-    return `<div class="wcard"><div class="band" style="background:${ASP[a].g}"></div><div class="bd">
+    const th = isUrl(w.image) ? thumb(w.image) : '';
+    return `<div class="wcard"><div class="band" style="background:${ASP[a].g}"></div>${th?`<a href="${esc(w.image)}" target="_blank"><img class="wimg" src="${esc(th)}" alt="ภาพกิจกรรม" loading="lazy" onerror="this.parentNode.remove()"></a>`:''}<div class="bd">
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge" style="background:${ASP[a].g}">ตัวชี้วัด ${esc(w.indicator)}</span>${w.status?`<span class="pill ${STATUS[w.status]||''}">${esc(w.status)}</span>`:''}</div>
       <h4>${esc(w.title)}</h4>
       ${ind?`<div style="font-size:12.5px;color:${ASP[a].c}">${esc(ind.name)}</div>`:''}
@@ -521,6 +584,7 @@ function upload(inp, name){
     try{
       const res = await api('uploadFile', {name:file.name, type:file.type, data:String(r.result).split(',')[1]});
       document.querySelector(`#fm [name="${name}"]`).value = res.url;
+      if(name === 'image') toast('อัปโหลดภาพเข้าโฟลเดอร์ภาพประกอบเรียบร้อย','ok'); else
       toast('อัปโหลดไฟล์เรียบร้อย','ok');
     }catch(e){ toast('อัปโหลดไม่สำเร็จ: '+e,'err'); }
     loading(false);
@@ -695,7 +759,7 @@ function vRep(){
     S.indicators.filter(i => Number(i.aspect) === a).forEach(i => {
       const list = ws.filter(w => String(w.indicator) === String(i.code)).sort((x,y)=>String(x.startDate).localeCompare(String(y.startDate)));
       body += `<p style="margin-top:12px"><b>ตัวชี้วัด ${esc(i.code)} ${esc(i.name)}</b></p>`;
-      body += list.length ? `<table><thead><tr><th style="width:5%">ที่</th><th style="width:30%">งาน/กิจกรรม</th><th style="width:16%">ระยะเวลา</th><th>ผลลัพธ์ (Outcomes)</th><th style="width:12%">หลักฐาน</th></tr></thead><tbody>${list.map((w,k)=>`<tr><td>${k+1}</td><td>${esc(w.title)}${w.target?`<br><small style="color:#6b7280">${esc(w.target)}</small>`:''}</td><td>${range(w.startDate,w.endDate)}</td><td>${nl(w.outcome)}</td><td>${isUrl(w.link)?`<a href="${esc(w.link)}" target="_blank">เปิดดู</a>`:''}${isUrl(w.image)?` <a href="${esc(w.image)}" target="_blank">ภาพ</a>`:''}</td></tr>`).join('')}</tbody></table>`
+      body += list.length ? `<table><thead><tr><th style="width:5%">ที่</th><th style="width:30%">งาน/กิจกรรม</th><th style="width:16%">ระยะเวลา</th><th>ผลลัพธ์ (Outcomes)</th><th style="width:12%">หลักฐาน</th></tr></thead><tbody>${list.map((w,k)=>`<tr><td>${k+1}</td><td>${esc(w.title)}${w.target?`<br><small style="color:#6b7280">${esc(w.target)}</small>`:''}</td><td>${range(w.startDate,w.endDate)}</td><td>${nl(w.outcome)}</td><td>${isUrl(w.link)?`<a href="${esc(w.link)}" target="_blank">เปิดดู</a>`:''}${isUrl(w.image)?(thumb(w.image,300)?`<a href="${esc(w.image)}" target="_blank"><img class="rimg" src="${esc(thumb(w.image,300))}" alt="ภาพกิจกรรม" onerror="this.replaceWith('ภาพ')"></a>`:` <a href="${esc(w.image)}" target="_blank">ภาพ</a>`):''}</td></tr>`).join('')}</tbody></table>`
         : `<p style="color:#b91c1c;font-size:14px;margin-bottom:6px">ยังไม่มีหลักฐาน</p>`;
     });
   });
@@ -737,10 +801,12 @@ function vSet(){
       ${field('ภาระงาน', `<select class="sel" name="workload">${['เต็มเวลา','ไม่เต็มเวลา'].map(r=>`<option ${s.workload===r?'selected':''}>${r}</option>`).join('')}</select>`)}
       ${inp('supervisor','ผู้บังคับบัญชา')}
       ${inp('fiscalYear','ปีงบประมาณปัจจุบัน')}
-      ${field('รหัสโฟลเดอร์ Google Drive เก็บไฟล์หลักฐาน', `<input class="inp" name="folderId" value="${esc(s.folderId)}" placeholder="เว้นว่างไว้ ระบบจะสร้างให้อัตโนมัติเมื่ออัปโหลดครั้งแรก">`)}
+      ${field('รหัสโฟลเดอร์ Google Drive เก็บภาพประกอบและไฟล์หลักฐาน', `<input class="inp" name="folderId" value="${esc(s.folderId)}" placeholder="1Hu4egFGM04TXUf4A6BQkRU6NctcogU5_">`)}
     </form>
     <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn btn-p" onclick="submitSet()">${ic('save')}บันทึกข้อมูล</button></div>
   </div>
+  ${DEMO ? '' : `<div class="card" style="margin-bottom:18px"><div class="sec-h"><h3>เปลี่ยนรหัสผ่าน</h3></div>
+    <div class="grid g3"><input class="inp" type="password" id="pOld" placeholder="รหัสผ่านเดิม"><input class="inp" type="password" id="pNew" placeholder="รหัสผ่านใหม่ อย่างน้อย 6 ตัวอักษร"><button class="btn btn-p" onclick="changePw()">${ic('lock')}เปลี่ยนรหัสผ่าน</button></div></div>`}
   <div class="card"><div class="sec-h"><h3>รายการตัวชี้วัด (PA 2/ศน.)</h3><button class="btn btn-g btn-sm" onclick="addIndRow()">${ic('plus')}เพิ่มแถว</button></div>
     <p style="font-size:13.5px;color:var(--muted);margin-bottom:12px">ปรับถ้อยคำตัวชี้วัดให้ตรงกับแบบประเมินของวิทยฐานะที่ดำรงอยู่ได้ รหัสตัวชี้วัดใช้เชื่อมโยงกับผลงานที่บันทึกไว้ หากเปลี่ยนรหัส ผลงานเดิมจะไม่ผูกกับตัวชี้วัดใหม่</p>
     <div style="overflow-x:auto"><table class="asm-table" id="indTbl"><thead><tr><th style="width:80px">รหัส</th><th style="width:110px">ด้าน</th><th>ตัวชี้วัด</th><th>ตัวอย่างหลักฐาน</th><th></th></tr></thead><tbody>${S.indicators.map(indRow).join('')}</tbody></table></div>
@@ -750,6 +816,14 @@ function vSet(){
 function indRow(i){
   i = i || {code:'',aspect:1,name:'',hint:''};
   return `<tr><td><input class="inp" data-k="code" value="${esc(i.code)}"></td><td><select class="sel" data-k="aspect">${[1,2,3].map(a=>`<option value="${a}" ${+i.aspect===a?'selected':''}>${ASP[a].short}</option>`).join('')}</select></td><td style="min-width:240px"><textarea class="inp" data-k="name" style="min-height:60px">${esc(i.name)}</textarea></td><td style="min-width:200px"><textarea class="inp" data-k="hint" style="min-height:60px">${esc(i.hint)}</textarea></td><td><button class="btn btn-d btn-sm" onclick="this.closest('tr').remove()">${ic('trash')}</button></td></tr>`;
+}
+async function changePw(){
+  const o = $('pOld').value, n = $('pNew').value;
+  if(n.length < 6){ toast('รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร','err'); return; }
+  loading(true,'กำลังเปลี่ยนรหัสผ่าน');
+  try{ await api('changePassword', o, n); TOKEN = n; if(store('pa_token')) store('pa_token', n); $('pOld').value = $('pNew').value = ''; toast('เปลี่ยนรหัสผ่านเรียบร้อย','ok'); }
+  catch(e){ toast(String(e),'err'); }
+  loading(false);
 }
 function addIndRow(){ document.querySelector('#indTbl tbody').insertAdjacentHTML('beforeend', indRow()); }
 async function submitSet(){
@@ -789,7 +863,7 @@ const MOCK = (() => {
     ].map(r => ({code:r[0], aspect:r[1], name:r[2], hint:''})),
     works:[
       {id:'W1',year:yr,aspect:'1',indicator:'1.1',title:'จัดทำแผนการนิเทศการจัดการเรียนรู้เชิงรุก ปีงบประมาณ 2570',category:'แผนการนิเทศ',startDate:'2026-10-05',endDate:'2026-10-20',hours:'12',target:'สถานศึกษาในความรับผิดชอบ 18 โรง',place:'สำนักงานเขตพื้นที่การศึกษา',detail:'',outcome:'ได้แผนการนิเทศที่สอดคล้องกับสภาพปัญหาของสถานศึกษา 1 ฉบับ',link:'https://drive.google.com',image:'',status:'เสร็จสิ้น',challengeId:'C1',createdAt:'2026-10-20',updatedAt:'2026-10-20 10:00:00'},
-      {id:'W2',year:yr,aspect:'1',indicator:'1.3',title:'นิเทศ ติดตาม การจัดการเรียนรู้คณิตศาสตร์ เครือข่ายที่ 1',category:'บันทึกการนิเทศ',startDate:'2026-11-10',endDate:'2026-11-12',hours:'18',target:'ครูคณิตศาสตร์ ป.4-6 จำนวน 24 คน',place:'โรงเรียนในเครือข่ายที่ 1',detail:'',outcome:'ครูร้อยละ 85 ออกแบบกิจกรรมการเรียนรู้เชิงรุกได้ตามแผน',link:'https://drive.google.com',image:'https://drive.google.com',status:'เสร็จสิ้น',challengeId:'C1',createdAt:'2026-11-12',updatedAt:'2026-11-12 15:00:00'},
+      {id:'W2',year:yr,aspect:'1',indicator:'1.3',title:'นิเทศ ติดตาม การจัดการเรียนรู้คณิตศาสตร์ เครือข่ายที่ 1',category:'บันทึกการนิเทศ',startDate:'2026-11-10',endDate:'2026-11-12',hours:'18',target:'ครูคณิตศาสตร์ ป.4-6 จำนวน 24 คน',place:'โรงเรียนในเครือข่ายที่ 1',detail:'',outcome:'ครูร้อยละ 85 ออกแบบกิจกรรมการเรียนรู้เชิงรุกได้ตามแผน',link:'https://drive.google.com',image:'',status:'เสร็จสิ้น',challengeId:'C1',createdAt:'2026-11-12',updatedAt:'2026-11-12 15:00:00'},
       {id:'W3',year:yr,aspect:'2',indicator:'2.4',title:'จัดทำ Dashboard สารสนเทศข้อมูลนักเรียน',category:'รายงานสารสนเทศ',startDate:'2026-11-01',endDate:'2026-11-15',hours:'20',target:'ผู้บริหารและบุคลากรในสำนักงานเขต',place:'',detail:'',outcome:'มีระบบรายงานข้อมูลนักเรียนที่ใช้ประกอบการตัดสินใจ',link:'',image:'',status:'กำลังดำเนินการ',challengeId:'',createdAt:'2026-11-15',updatedAt:'2026-11-15 09:00:00'},
       {id:'W4',year:yr,aspect:'3',indicator:'3.1',title:'อบรมหลักสูตรการนิเทศแบบ Coaching and Mentoring',category:'การอบรม/พัฒนาตนเอง',startDate:'2026-11-20',endDate:'2026-11-21',hours:'12',target:'',place:'ออนไลน์',detail:'',outcome:'ได้รับวุฒิบัตรและนำแนวคิดไปปรับใช้ในการนิเทศ',link:'https://drive.google.com',image:'',status:'เสร็จสิ้น',challengeId:'',createdAt:'2026-11-21',updatedAt:'2026-11-21 16:00:00'}
     ],
@@ -804,11 +878,12 @@ const MOCK = (() => {
     saveSettings:o => Object.assign(D.settings, o),
     saveIndicators:l => (D.indicators = l.map(x=>({...x, aspect:+x.aspect}))),
     saveScore:r => r,
-    uploadFile:f => ({url:'https://drive.google.com/file/d/ตัวอย่าง', name:f.name})
+    uploadFile:f => ({url:'https://drive.google.com/file/d/ตัวอย่าง', name:f.name}),
+    changePassword:() => true
   };
 })();
 
-init();
+start();
 </script>
 </body>
 </html>
