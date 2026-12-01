@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>ระบบเก็บงาน PA ศึกษานิเทศก์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f5ff; --card:#ffffff; --ink:#1e1b4b; --muted:#6b7280; --line:#ece9fb;
+  --brand:linear-gradient(135deg,#7c3aed 0%,#db2777 55%,#f97316 100%);
+  --a1:#4f46e5; --a1g:linear-gradient(135deg,#6366f1,#3b82f6);
+  --a2:#059669; --a2g:linear-gradient(135deg,#10b981,#06b6d4);
+  --a3:#d97706; --a3g:linear-gradient(135deg,#f59e0b,#f97316);
+  --a4:#db2777; --a4g:linear-gradient(135deg,#ec4899,#a855f7);
+  --radius:18px; --shadow:0 10px 30px -12px rgba(76,29,149,.25);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Sarabun',sans-serif;font-size:15px;color:var(--ink);background:var(--bg);overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(80px);opacity:.45}
+body::before{width:420px;height:420px;background:#c4b5fd;top:-120px;right:-80px}
+body::after{width:380px;height:380px;background:#fbcfe8;bottom:-140px;left:-100px}
+h1,h2,h3,h4,.btn,.nav a,.badge,.stat b{font-family:'Prompt',sans-serif}
+a{color:inherit}
+input,select,textarea,button{font:inherit;color:inherit}
+
+/* Layout */
+.app{display:flex;min-height:100vh}
+.side{width:250px;flex-shrink:0;padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.7);backdrop-filter:blur(14px);border-right:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.logo .mark{width:42px;height:42px;border-radius:13px;background:var(--brand);display:grid;place-items:center;color:#fff;font-family:Prompt;font-weight:700;font-size:15px;box-shadow:0 8px 20px -6px rgba(219,39,119,.6)}
+.logo h1{font-size:15px;line-height:1.25}
+.logo small{display:block;font-size:12px;color:var(--muted);font-family:Sarabun;font-weight:400}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:13px;text-decoration:none;font-size:14.5px;color:#4b5563;cursor:pointer;transition:.2s}
+.nav a svg{width:20px;height:20px;flex-shrink:0}
+.nav a:hover{background:#f3f0ff;color:#6d28d9}
+.nav a.on{background:var(--brand);color:#fff;box-shadow:0 8px 20px -8px rgba(124,58,237,.7)}
+.side .foot{margin-top:auto;font-size:12px;color:var(--muted);padding:8px}
+.main{flex:1;min-width:0;padding:22px 28px 90px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.top h2{font-size:24px;font-weight:600}
+.top p{color:var(--muted);font-size:14px}
+.top .tools{display:flex;gap:10px;align-items:center}
+
+/* Components */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;border:1px solid rgba(124,58,237,.06)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:500;transition:.2s;white-space:nowrap}
+.btn svg{width:18px;height:18px}
+.btn-p{background:var(--brand);color:#fff;box-shadow:0 8px 18px -8px rgba(219,39,119,.7)}
+.btn-p:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.btn-g{background:#f3f0ff;color:#6d28d9}
+.btn-g:hover{background:#ede9fe}
+.btn-d{background:#fef2f2;color:#dc2626}
+.btn-d:hover{background:#fee2e2}
+.btn-sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.sel,.inp,textarea.inp{width:100%;border:1.5px solid #e5e1fa;background:#fff;border-radius:12px;padding:10px 13px;outline:none;transition:.2s}
+.sel:focus,.inp:focus{border-color:#a78bfa;box-shadow:0 0 0 4px rgba(167,139,250,.18)}
+textarea.inp{min-height:84px;resize:vertical;line-height:1.6}
+.year{width:auto;font-family:Prompt;font-weight:500;background:#fff}
+label.l{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px;color:#374151}
+label.l em{color:#db2777;font-style:normal}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;color:#fff;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;font-weight:600;font-family:Prompt}
+.st-done{background:#dcfce7;color:#15803d}.st-doing{background:#fef3c7;color:#b45309}.st-plan{background:#e0e7ff;color:#4338ca}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty .ic{width:70px;height:70px;border-radius:22px;margin:0 auto 14px;background:#f3f0ff;display:grid;place-items:center;color:#8b5cf6}
+.empty .ic svg{width:34px;height:34px}
+
+/* Dashboard */
+.hero{background:var(--brand);color:#fff;border-radius:24px;padding:26px 28px;position:relative;overflow:hidden;margin-bottom:18px}
+.hero::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.12);right:-60px;top:-90px}
+.hero::before{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.1);right:120px;bottom:-90px}
+.hero h3{font-size:22px;font-weight:600;position:relative}
+.hero p{opacity:.92;position:relative;margin-top:4px}
+.hero .lv{display:inline-block;margin-top:12px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);padding:6px 14px;border-radius:999px;font-family:Prompt;font-size:13px;position:relative}
+.stat{display:flex;gap:14px;align-items:center}
+.stat .ic{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;color:#fff;flex-shrink:0}
+.stat .ic svg{width:24px;height:24px}
+.stat b{font-size:26px;display:block;line-height:1.1}
+.stat span{color:var(--muted);font-size:13px}
+.sec-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
+.sec-h h3{font-size:17px;font-weight:600}
+.bar{height:10px;border-radius:99px;background:#f1effb;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .6s}
+.asp-row{margin-bottom:16px}
+.asp-row .t{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;gap:8px}
+.asp-row .t b{font-family:Prompt;font-weight:500}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.chip{border-radius:14px;padding:12px;color:#fff;cursor:pointer;transition:.2s;position:relative;min-height:92px}
+.chip:hover{transform:translateY(-2px)}
+.chip.zero{background:#f3f4f6!important;color:#9ca3af}
+.chip .c{font-family:Prompt;font-weight:600;font-size:15px}
+.chip .n{font-size:12.5px;line-height:1.35;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chip .k{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.28);font-family:Prompt;font-size:12px;padding:1px 9px;border-radius:99px}
+.chip.zero .k{background:#e5e7eb}
+.recent li{list-style:none;display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px dashed var(--line)}
+.recent li:last-child{border:0}
+.recent .dot{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-family:Prompt;font-size:12px;font-weight:600;flex-shrink:0}
+.recent .tt{font-weight:600;font-size:14px}
+.recent .sub{font-size:12.5px;color:var(--muted)}
+
+/* Works */
+.filters{display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr;gap:10px;margin-bottom:18px}
+.wcard{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;transition:.2s;border:1px solid rgba(124,58,237,.06)}
+.wcard:hover{transform:translateY(-3px);box-shadow:0 18px 36px -14px rgba(76,29,149,.35)}
+.wcard .band{height:6px}
+.wcard .bd{padding:16px 18px;flex:1;display:flex;flex-direction:column;gap:9px}
+.wcard h4{font-size:16px;font-weight:600;line-height:1.4}
+.wcard .meta{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.wcard .meta div{display:flex;gap:6px;align-items:flex-start}
+.wcard .meta svg{width:15px;height:15px;flex-shrink:0;margin-top:2px}
+.wcard .out{font-size:13.5px;background:#faf8ff;border-radius:10px;padding:9px 11px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.wcard .ft{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-top:1px solid var(--line);gap:8px;flex-wrap:wrap}
+.wcard .links{display:flex;gap:6px}
+.ilink{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#f3f0ff;color:#7c3aed;text-decoration:none}
+.ilink svg{width:17px;height:17px}
+.ilink:hover{background:#ede9fe}
+
+/* Challenge */
+.ccard{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;position:relative;overflow:hidden}
+.ccard::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--a4g)}
+.ccard h4{font-size:17px;margin:6px 0 12px;line-height:1.45}
+.ccard .blk{margin-bottom:10px}
+.ccard .blk b{font-family:Prompt;font-size:13px;color:#a21caf;display:block;margin-bottom:2px;font-weight:500}
+.ccard .blk p{font-size:14px;line-height:1.6;white-space:pre-line}
+.ring{width:74px;height:74px;flex-shrink:0}
+
+/* Assessment */
+.asm-table{width:100%;border-collapse:separate;border-spacing:0}
+.asm-table th{font-family:Prompt;font-weight:500;font-size:13px;text-align:left;padding:10px;color:#6b7280;border-bottom:2px solid var(--line)}
+.asm-table td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:14px}
+.asm-table tr.grp td{background:#faf8ff;font-family:Prompt;font-weight:600;font-size:14px}
+.lvl{display:flex;gap:6px}
+.lvl button{width:40px;height:38px;border-radius:11px;border:1.5px solid #e5e1fa;background:#fff;cursor:pointer;font-family:Prompt;font-weight:600;transition:.15s}
+.lvl button:hover{border-color:#a78bfa}
+.lvl button.on[data-v="4"]{background:#10b981;border-color:#10b981;color:#fff}
+.lvl button.on[data-v="3"]{background:#3b82f6;border-color:#3b82f6;color:#fff}
+.lvl button.on[data-v="2"]{background:#f59e0b;border-color:#f59e0b;color:#fff}
+.lvl button.on[data-v="1"]{background:#ef4444;border-color:#ef4444;color:#fff}
+.ev{font-size:12px;padding:2px 9px;border-radius:99px;background:#f3f4f6;color:#6b7280;font-family:Prompt;white-space:nowrap}
+.ev.ok{background:#dcfce7;color:#15803d}
+.score-box{position:sticky;top:16px}
+.big{font-family:Prompt;font-size:46px;font-weight:700;background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.res{padding:12px;border-radius:14px;text-align:center;font-family:Prompt;font-weight:600;margin-top:14px}
+.res.pass{background:#dcfce7;color:#15803d}.res.fail{background:#fee2e2;color:#b91c1c}
+.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.kv b{font-family:Prompt}
+.legend{display:grid;gap:6px;font-size:13px;color:#4b5563;margin-top:14px}
+.legend span{display:inline-block;width:22px;height:22px;border-radius:7px;color:#fff;text-align:center;font-family:Prompt;font-weight:600;font-size:12px;line-height:22px;margin-right:8px}
+
+/* Report */
+.rep{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:34px 40px;line-height:1.65}
+.rep h2{text-align:center;font-size:20px}
+.rep .sub{text-align:center;color:var(--muted);margin-bottom:20px}
+.rep table{width:100%;border-collapse:collapse;margin:10px 0 18px;font-size:14px}
+.rep th,.rep td{border:1px solid #d6d3e8;padding:7px 9px;text-align:left;vertical-align:top}
+.rep th{background:#f5f3ff;font-family:Prompt;font-weight:500}
+.rep h3{font-size:16px;margin-top:18px;padding:6px 12px;border-radius:9px;color:#fff;display:inline-block}
+.rep .info td:first-child{width:30%;background:#faf8ff;font-weight:600}
+
+/* Modal */
+.ov{position:fixed;inset:0;background:rgba(30,27,75,.45);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:30px 14px;overflow-y:auto}
+.ov.show{display:flex;animation:fd .2s}
+.modal{background:#fff;border-radius:24px;width:100%;max-width:780px;box-shadow:0 30px 60px -20px rgba(30,27,75,.5);animation:up .25s}
+.modal.sm{max-width:420px}
+.modal .mh{padding:20px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.modal .mh h3{font-size:18px;font-weight:600}
+.modal .mb{padding:22px 24px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.modal .mb .full{grid-column:1/-1}
+.modal .mf{padding:16px 24px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+.x{width:36px;height:36px;border-radius:11px;border:0;background:#f3f4f6;cursor:pointer;display:grid;place-items:center}
+.x svg{width:18px;height:18px}
+.up-row{display:flex;gap:8px}
+.up-row .inp{flex:1}
+@keyframes fd{from{opacity:0}to{opacity:1}}
+@keyframes up{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+
+/* Toast, loader */
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(120px);background:#1e1b4b;color:#fff;padding:12px 20px;border-radius:14px;font-family:Prompt;font-size:14px;z-index:90;transition:.3s;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);max-width:90vw;opacity:0;visibility:hidden}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
+.toast.err{background:#dc2626}.toast.ok{background:#059669}
+.loader{position:fixed;inset:0;background:rgba(247,245,255,.82);display:none;place-items:center;z-index:99}
+.loader.show{display:grid}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid #ede9fe;border-top-color:#db2777;animation:sp 0.8s linear infinite;margin:0 auto 12px}
+.loader p{font-family:Prompt;color:#6d28d9;text-align:center}
+@keyframes sp{to{transform:rotate(360deg)}}
+.fab{display:none}
+
+/* Responsive */
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:860px){
+  .side{position:fixed;bottom:0;top:auto;left:0;right:0;width:100%;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:40;border-right:0;border-top:1px solid var(--line);background:rgba(255,255,255,.95)}
+  .logo,.side .foot{display:none}
+  .nav{flex-direction:row;width:100%;justify-content:space-between;gap:2px}
+  .nav a{flex-direction:column;gap:3px;padding:7px 2px;font-size:10.5px;flex:1;text-align:center;border-radius:11px}
+  .nav a svg{width:21px;height:21px}
+  .main{padding:16px 14px 100px}
+  .top h2{font-size:20px}
+  .g4,.g3,.g2{grid-template-columns:1fr 1fr}
+  .filters{grid-template-columns:1fr 1fr}
+  .filters .q{grid-column:1/-1}
+  .modal .mb{grid-template-columns:1fr}
+  .top .tools .btn-add{display:none}
+  .fab{display:grid;position:fixed;right:18px;bottom:88px;width:56px;height:56px;border-radius:18px;background:var(--brand);color:#fff;border:0;place-items:center;z-index:41;box-shadow:0 12px 26px -8px rgba(219,39,119,.8);cursor:pointer}
+  .fab svg{width:26px;height:26px}
+  .rep{padding:20px 16px}
+  .asm-wrap{grid-template-columns:1fr!important}
+  .score-box{position:static}
+  .hide-m{display:none}
+}
+@media (max-width:520px){
+  .g4{grid-template-columns:1fr 1fr}.g3,.g2{grid-template-columns:1fr}
+  .stat b{font-size:22px}.stat .ic{width:42px;height:42px}
+  .hero{padding:20px}
+  .hero h3{font-size:18px}
+  .lvl button{width:34px;height:34px}
+  .asm-table td{padding:10px 4px}
+}
+@media print{
+  body{background:#fff}body::before,body::after{display:none}
+  .side,.top,.fab,.no-print{display:none!important}
+  .main{padding:0}
+  .rep{box-shadow:none;padding:0}
+  .rep h3{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo"><div class="mark">PA</div><h1>ระบบเก็บงาน PA<small>ตำแหน่งศึกษานิเทศก์</small></h1></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">อ้างอิงหลักเกณฑ์ ว 11/2564<br>สำนักงาน ก.ค.ศ.<br><br>พัฒนาระบบโดย<br>นายสรวิศ จันพุ่ม ศึกษานิเทศก์<br>สพป.นครศรีธรรมราช เขต 1</div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <div><h2 id="pgTitle"></h2><p id="pgSub"></p></div>
+      <div class="tools">
+        <select class="sel year" id="yearSel" onchange="setYear(this.value)"></select>
+        <button class="btn btn-p btn-add" id="btnAdd" onclick="addCurrent()"></button>
+      </div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+<button class="fab" id="fab" onclick="addCurrent()" title="เพิ่ม"></button>
+
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<div class="loader show" id="loader"><div><div class="spin"></div><p id="loadTxt">กำลังโหลดข้อมูล</p></div></div>
+
+<script>
+/* ===================== ไอคอน ===================== */
+const I = {
+  home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+  check:'<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
+  doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  up:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+  print:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
+  save:'<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8M7 21v-7h10v7"/>',
+  star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+};
+const ic = (n, s) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${s||2}" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+
+/* ===================== ค่าคงที่ ===================== */
+const ASP = {
+  1:{name:'ด้านการนิเทศการศึกษา', short:'ด้านที่ 1', c:'var(--a1)', g:'var(--a1g)'},
+  2:{name:'ด้านการส่งเสริมและสนับสนุนการจัดการศึกษา', short:'ด้านที่ 2', c:'var(--a2)', g:'var(--a2g)'},
+  3:{name:'ด้านการพัฒนาตนเองและวิชาชีพ', short:'ด้านที่ 3', c:'var(--a3)', g:'var(--a3g)'}
+};
+const RANKS = {
+  'ไม่มีวิทยฐานะ':'ปรับประยุกต์ (Apply & Adapt)',
+  'ชำนาญการ':'แก้ไขปัญหา (Solve the Problem)',
+  'ชำนาญการพิเศษ':'ริเริ่ม พัฒนา (Originate & Improve)',
+  'เชี่ยวชาญ':'คิดค้น ปรับเปลี่ยน (Invent & Transform)',
+  'เชี่ยวชาญพิเศษ':'สร้างการเปลี่ยนแปลง (Create an Impact)'
+};
+const CATS = ['แผนการนิเทศ','สื่อ นวัตกรรม เทคโนโลยี','บันทึกการนิเทศ','เครื่องมือนิเทศ','โครงการ/กิจกรรม','รายงานผล','รายงานสารสนเทศ','หนังสือราชการ/คำสั่ง','เกียรติบัตร/วุฒิบัตร','การอบรม/พัฒนาตนเอง','PLC/แลกเปลี่ยนเรียนรู้','ผลงานวิชาการ/บทความ','การเผยแพร่/วิทยากร','ภาพกิจกรรม','อื่น ๆ'];
+const STATUS = {'เสร็จสิ้น':'st-done','กำลังดำเนินการ':'st-doing','วางแผน':'st-plan'};
+const VIEWS = [
+  {id:'dash', t:'แดชบอร์ด', s:'ภาพรวมการเก็บหลักฐานตามข้อตกลงในการพัฒนางาน', i:'home'},
+  {id:'works', t:'ผลงาน/หลักฐาน', s:'บันทึกงานตามมาตรฐานตำแหน่ง 3 ด้าน 15 ตัวชี้วัด', i:'folder', add:'เพิ่มผลงาน'},
+  {id:'chal', t:'ประเด็นท้าทาย', s:'ส่วนที่ 2 ข้อตกลงในการพัฒนางานที่เสนอเป็นประเด็นท้าทาย', i:'target', add:'เพิ่มประเด็นท้าทาย'},
+  {id:'asm', t:'ประเมินตนเอง', s:'คำนวณคะแนนตามแบบ PA 2/ศน. (เต็ม 100 คะแนน เกณฑ์ผ่านร้อยละ 70)', i:'check'},
+  {id:'rep', t:'รายงาน', s:'รายงานสรุปผลงานรายตัวชี้วัดสำหรับพิมพ์หรือบันทึกเป็น PDF', i:'doc'},
+  {id:'set', t:'ตั้งค่า', s:'ข้อมูลผู้จัดทำข้อตกลงและรายการตัวชี้วัด', i:'gear'}
+];
+
+/* ===================== สถานะ ===================== */
+const S = {settings:{}, indicators:[], works:[], challenges:[], scores:[], year:'', view:'dash',
+  f:{q:'',aspect:'',indicator:'',status:''}, asm:null};
+
+/* ===================== เชื่อมต่อเซิร์ฟเวอร์ ===================== */
+function api(fn, ...args){
+  return new Promise((res, rej) => {
+    if (window.google && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(e && e.message ? e.message : e))[fn](...args);
+    } else {
+      setTimeout(() => { try { res(MOCK[fn](...args)); } catch(e){ rej(e.message); } }, 250);
+    }
+  });
+}
+
+/* ===================== เครื่องมือ ===================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nl = s => esc(s).replace(/\n/g,'<br>');
+function thDate(s){
+  if(!s) return '';
+  const p = String(s).slice(0,10).split('-');
+  if(p.length<3) return esc(s);
+  const d = new Date(+p[0], +p[1]-1, +p[2]);
+  return isNaN(d) ? esc(s) : d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
+}
+function range(a,b){ if(!a&&!b) return ''; if(!b||a===b) return thDate(a||b); return thDate(a)+' ถึง '+thDate(b); }
+function indOf(code){ return S.indicators.find(x => String(x.code) === String(code)); }
+function aspOf(code){ const i = indOf(code); return i ? Number(i.aspect) : Number(String(code).split('.')[0]) || 1; }
+function worksY(){ return S.works.filter(w => String(w.year) === String(S.year)); }
+function chalY(){ return S.challenges.filter(c => String(c.year) === String(S.year)); }
+function loading(on, txt){ $('loader').classList.toggle('show', on); if(txt) $('loadTxt').textContent = txt; }
+let tt;
+function toast(msg, type){ const t=$('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(tt); tt=setTimeout(()=>t.className='toast',2800); }
+function isUrl(u){ return /^https?:\/\//i.test(String(u||'').trim()); }
+
+/* ===================== เริ่มต้น ===================== */
+async function init(){
+  try{
+    const d = await api('getInitialData');
+    Object.assign(S, d);
+    S.year = S.settings.fiscalYear || String(new Date().getFullYear()+543+(new Date().getMonth()>=9?1:0));
+    buildNav(); buildYears(); go('dash');
+  }catch(e){ toast('โหลดข้อมูลไม่สำเร็จ: '+e,'err'); }
+  loading(false);
+}
+function buildNav(){
+  $('nav').innerHTML = VIEWS.map(v => `<a data-v="${v.id}" onclick="go('${v.id}')">${ic(v.i)}<span>${v.t}</span></a>`).join('');
+  $('fab').innerHTML = ic('plus',2.5);
+}
+function buildYears(){
+  const ys = new Set([String(S.year), S.settings.fiscalYear]);
+  S.works.forEach(w => w.year && ys.add(String(w.year)));
+  S.challenges.forEach(c => c.year && ys.add(String(c.year)));
+  S.scores.forEach(c => c.year && ys.add(String(c.year)));
+  const cy = Number(S.settings.fiscalYear) || Number(S.year);
+  [cy-1, cy+1].forEach(y => ys.add(String(y)));
+  const list = [...ys].filter(Boolean).sort((a,b)=>b-a);
+  $('yearSel').innerHTML = list.map(y => `<option value="${y}" ${y==S.year?'selected':''}>ปีงบประมาณ ${y}</option>`).join('');
+}
+function setYear(y){ S.year = y; S.asm = null; go(S.view); }
+function go(v){
+  S.view = v;
+  const m = VIEWS.find(x => x.id === v);
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  $('pgTitle').textContent = m.t; $('pgSub').textContent = m.s;
+  const b = $('btnAdd');
+  b.style.display = m.add ? '' : 'none';
+  if(m.add) b.innerHTML = ic('plus') + m.add;
+  $('fab').style.display = m.add ? '' : 'none';
+  $('yearSel').style.display = v === 'set' ? 'none' : '';
+  ({dash:vDash, works:vWorks, chal:vChal, asm:vAsm, rep:vRep, set:vSet})[v]();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function addCurrent(){ if(S.view==='chal') formChal(); else formWork(); }
+
+/* ===================== แดชบอร์ด ===================== */
+function vDash(){
+  const ws = worksY(), cs = chalY();
+  const hours = ws.reduce((a,w) => a + (parseFloat(w.hours)||0), 0);
+  const covered = S.indicators.filter(i => ws.some(w => String(w.indicator) === String(i.code))).length;
+  const prog = cs.length ? Math.round(cs.reduce((a,c)=>a+(+c.progress||0),0)/cs.length) : 0;
+  const rank = S.settings.rank || '';
+  const lv = RANKS[rank] || '';
+  const stat = (icn, g, val, lab) => `<div class="card stat"><div class="ic" style="background:${g}">${ic(icn)}</div><div><b>${val}</b><span>${lab}</span></div></div>`;
+
+  const aspRows = [1,2,3].map(a => {
+    const inds = S.indicators.filter(i => Number(i.aspect) === a);
+    const cov = inds.filter(i => ws.some(w => String(w.indicator) === String(i.code))).length;
+    const n = ws.filter(w => aspOf(w.indicator) === a).length;
+    const pct = inds.length ? Math.round(cov/inds.length*100) : 0;
+    return `<div class="asp-row"><div class="t"><b style="color:${ASP[a].c}">${ASP[a].short} ${ASP[a].name}</b><span>${cov}/${inds.length} ตัวชี้วัด, ${n} ผลงาน</span></div><div class="bar"><i style="width:${pct}%;background:${ASP[a].g}"></i></div></div>`;
+  }).join('');
+
+  const chips = S.indicators.map(i => {
+    const n = ws.filter(w => String(w.indicator) === String(i.code)).length;
+    return `<div class="chip ${n?'':'zero'}" style="background:${ASP[i.aspect]?ASP[i.aspect].g:'var(--a1g)'}" onclick="S.f={q:'',aspect:'',indicator:'${esc(i.code)}',status:''};go('works')" title="${esc(i.name)}"><span class="k">${n}</span><div class="c">${esc(i.code)}</div><div class="n">${esc(i.name)}</div></div>`;
+  }).join('');
+
+  const recent = [...ws].sort((a,b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0,6);
+  const rec = recent.length ? `<ul class="recent">${recent.map(w => `<li><div class="dot" style="background:${ASP[aspOf(w.indicator)].g}">${esc(w.indicator)}</div><div style="flex:1;min-width:0"><div class="tt">${esc(w.title)}</div><div class="sub">${range(w.startDate,w.endDate) || 'ไม่ระบุวันที่'}${w.target?', '+esc(w.target):''}</div></div>${w.status?`<span class="pill ${STATUS[w.status]||''} hide-m">${esc(w.status)}</span>`:''}</li>`).join('')}</ul>`
+    : emptyBox('ยังไม่มีผลงานในปีงบประมาณนี้','เริ่มบันทึกผลงานชิ้นแรกได้จากปุ่มเพิ่มผลงาน');
+
+  const chHtml = cs.length ? cs.map(c => `<div style="display:flex;gap:14px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)">${ring(+c.progress||0, 56)}<div style="min-width:0"><div style="font-weight:600;font-size:14px">${esc(c.title)}</div><div class="sub" style="font-size:12.5px;color:var(--muted)">ผลงานที่เชื่อมโยง ${S.works.filter(w=>w.challengeId===c.id).length} รายการ</div></div></div>`).join('')
+    : `<p style="color:var(--muted);font-size:14px">ยังไม่ได้บันทึกประเด็นท้าทายของปีนี้</p>`;
+
+  $('view').innerHTML = `
+  <div class="hero"><h3>สวัสดี ${esc(S.settings.name || 'ศึกษานิเทศก์')}</h3>
+    <p>${esc(S.settings.position||'ศึกษานิเทศก์')}${rank && rank!=='ไม่มีวิทยฐานะ' ? ' วิทยฐานะ'+esc(rank) : ''}${S.settings.agency ? ' '+esc(S.settings.agency) : ''}</p>
+    ${lv ? `<span class="lv">ระดับการปฏิบัติที่คาดหวัง: ${esc(lv)}</span>` : ''}</div>
+  <div class="grid g4" style="margin-bottom:18px">
+    ${stat('folder','var(--a1g)', ws.length, 'ผลงาน/หลักฐานทั้งหมด')}
+    ${stat('chart','var(--a2g)', covered+'/'+S.indicators.length, 'ตัวชี้วัดที่มีหลักฐานแล้ว')}
+    ${stat('clock','var(--a3g)', hours.toLocaleString('th-TH'), 'ชั่วโมงปฏิบัติงานที่บันทึก')}
+    ${stat('target','var(--a4g)', prog+'%', 'ความก้าวหน้าประเด็นท้าทาย')}
+  </div>
+  <div class="grid" style="grid-template-columns:1.4fr 1fr;margin-bottom:18px" id="dg1">
+    <div class="card"><div class="sec-h"><h3>ความครอบคลุมตามมาตรฐานตำแหน่ง</h3></div>${aspRows}</div>
+    <div class="card"><div class="sec-h"><h3>ประเด็นท้าทาย</h3><button class="btn btn-g btn-sm" onclick="go('chal')">ดูทั้งหมด</button></div>${chHtml}</div>
+  </div>
+  <div class="card" style="margin-bottom:18px"><div class="sec-h"><h3>หลักฐานราย 15 ตัวชี้วัด (PA 2/ศน.)</h3><span style="font-size:13px;color:var(--muted)">แตะเพื่อดูผลงานของตัวชี้วัดนั้น</span></div><div class="chips">${chips}</div></div>
+  <div class="card"><div class="sec-h"><h3>ผลงานล่าสุด</h3><button class="btn btn-g btn-sm" onclick="S.f={q:'',aspect:'',indicator:'',status:''};go('works')">ดูทั้งหมด</button></div>${rec}</div>`;
+  if (innerWidth < 860) $('dg1').style.gridTemplateColumns = '1fr';
+}
+function ring(p, size){
+  size = size || 74; const r = 15.9, c = 2*Math.PI*r, off = c - c*Math.min(p,100)/100;
+  return `<svg class="ring" style="width:${size}px;height:${size}px" viewBox="0 0 36 36"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#ec4899"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><circle cx="18" cy="18" r="${r}" fill="none" stroke="#f3e8ff" stroke-width="3.6"/><circle cx="18" cy="18" r="${r}" fill="none" stroke="url(#rg)" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 18 18)"/><text x="18" y="21" text-anchor="middle" font-family="Prompt" font-weight="600" font-size="8.5" fill="#701a75">${p}%</text></svg>`;
+}
+function emptyBox(t, s){ return `<div class="empty"><div class="ic">${ic('folder')}</div><h4 style="font-family:Prompt;color:var(--ink)">${t}</h4><p style="font-size:14px;margin-top:4px">${s||''}</p></div>`; }
+
+/* ===================== ผลงาน ===================== */
+function indOptions(sel, withAll){
+  let h = withAll ? `<option value="">ทุกตัวชี้วัด</option>` : `<option value="">เลือกตัวชี้วัด</option>`;
+  [1,2,3].forEach(a => {
+    h += `<optgroup label="${ASP[a].short} ${ASP[a].name}">` + S.indicators.filter(i => Number(i.aspect) === a)
+      .map(i => `<option value="${esc(i.code)}" ${String(sel)===String(i.code)?'selected':''}>${esc(i.code)} ${esc(i.name)}</option>`).join('') + '</optgroup>';
+  });
+  return h;
+}
+function vWorks(){
+  const f = S.f;
+  $('view').innerHTML = `
+  <div class="filters">
+    <input class="inp q" placeholder="ค้นหาชื่องาน กลุ่มเป้าหมาย สถานที่" value="${esc(f.q)}" oninput="S.f.q=this.value;renderWorks()">
+    <select class="sel" onchange="S.f.aspect=this.value;renderWorks()"><option value="">ทุกด้าน</option>${[1,2,3].map(a=>`<option value="${a}" ${f.aspect==a?'selected':''}>${ASP[a].short}</option>`).join('')}</select>
+    <select class="sel" onchange="S.f.indicator=this.value;renderWorks()">${indOptions(f.indicator,true)}</select>
+    <select class="sel" onchange="S.f.status=this.value;renderWorks()"><option value="">ทุกสถานะ</option>${Object.keys(STATUS).map(s=>`<option ${f.status===s?'selected':''}>${s}</option>`).join('')}</select>
+  </div>
+  <div id="wlist"></div>`;
+  renderWorks();
+}
+function renderWorks(){
+  const f = S.f, q = f.q.trim().toLowerCase();
+  const list = worksY().filter(w =>
+    (!f.aspect || aspOf(w.indicator) == f.aspect) &&
+    (!f.indicator || String(w.indicator) === String(f.indicator)) &&
+    (!f.status || w.status === f.status) &&
+    (!q || [w.title,w.target,w.place,w.detail,w.outcome,w.category].join(' ').toLowerCase().includes(q))
+  ).sort((a,b) => String(b.startDate||b.createdAt).localeCompare(String(a.startDate||a.createdAt)));
+  if(!list.length){ $('wlist').innerHTML = `<div class="card">${emptyBox('ไม่พบผลงาน','ลองเปลี่ยนตัวกรอง หรือกดปุ่มเพิ่มผลงานเพื่อบันทึกรายการใหม่')}</div>`; return; }
+  $('wlist').innerHTML = `<p style="color:var(--muted);font-size:13.5px;margin-bottom:10px">พบ ${list.length} รายการ</p><div class="grid g3">` + list.map(w => {
+    const a = aspOf(w.indicator), ind = indOf(w.indicator);
+    return `<div class="wcard"><div class="band" style="background:${ASP[a].g}"></div><div class="bd">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge" style="background:${ASP[a].g}">ตัวชี้วัด ${esc(w.indicator)}</span>${w.status?`<span class="pill ${STATUS[w.status]||''}">${esc(w.status)}</span>`:''}</div>
+      <h4>${esc(w.title)}</h4>
+      ${ind?`<div style="font-size:12.5px;color:${ASP[a].c}">${esc(ind.name)}</div>`:''}
+      <div class="meta">
+        ${w.startDate||w.endDate?`<div>${ic('cal')}<span>${range(w.startDate,w.endDate)}${w.hours?' ('+esc(w.hours)+' ชม.)':''}</span></div>`:''}
+        ${w.target?`<div>${ic('users')}<span>${esc(w.target)}</span></div>`:''}
+        ${w.place?`<div>${ic('pin')}<span>${esc(w.place)}</span></div>`:''}
+      </div>
+      ${w.outcome?`<div class="out">${nl(w.outcome)}</div>`:''}
+    </div><div class="ft">
+      <div class="links">${isUrl(w.link)?`<a class="ilink" href="${esc(w.link)}" target="_blank" title="เปิดหลักฐาน">${ic('link')}</a>`:''}${isUrl(w.image)?`<a class="ilink" href="${esc(w.image)}" target="_blank" title="ภาพกิจกรรม">${ic('img')}</a>`:''}${w.category?`<span style="font-size:12px;color:var(--muted);align-self:center;margin-left:4px">${esc(w.category)}</span>`:''}</div>
+      <div style="display:flex;gap:6px"><button class="btn btn-g btn-sm" onclick="formWork('${w.id}')">${ic('edit')}แก้ไข</button><button class="btn btn-d btn-sm" onclick="delItem('WORKS','${w.id}')">${ic('trash')}</button></div>
+    </div></div>`;
+  }).join('') + '</div>';
+}
+function field(lab, html, full, req){ return `<div class="${full?'full':''}"><label class="l">${lab}${req?' <em>*</em>':''}</label>${html}</div>`; }
+function formWork(id){
+  const w = id ? S.works.find(x => x.id === id) : {year:S.year, status:'เสร็จสิ้น', indicator:S.f.indicator||''};
+  const chs = S.challenges.filter(c => String(c.year) === String(w.year||S.year));
+  openModal(`
+  <div class="mh"><h3>${id?'แก้ไขผลงาน':'เพิ่มผลงาน/หลักฐาน'}</h3><button class="x" onclick="closeModal()">${ic('x')}</button></div>
+  <form id="fm" class="mb" onsubmit="return false">
+    ${field('ตัวชี้วัด', `<select class="sel" name="indicator" required>${indOptions(w.indicator)}</select>`, true, 1)}
+    ${field('ชื่องาน/กิจกรรม', `<input class="inp" name="title" required value="${esc(w.title)}" placeholder="เช่น นิเทศ ติดตาม การจัดการเรียนรู้เชิงรุก เครือข่ายที่ 1">`, true, 1)}
+    ${field('ปีงบประมาณ', `<input class="inp" name="year" type="number" value="${esc(w.year||S.year)}">`)}
+    ${field('ประเภทหลักฐาน', `<select class="sel" name="category"><option value="">เลือกประเภท</option>${CATS.map(c=>`<option ${w.category===c?'selected':''}>${c}</option>`).join('')}</select>`)}
+    ${field('วันที่เริ่ม', `<input class="inp" name="startDate" type="date" value="${esc(String(w.startDate||'').slice(0,10))}">`)}
+    ${field('วันที่สิ้นสุด', `<input class="inp" name="endDate" type="date" value="${esc(String(w.endDate||'').slice(0,10))}">`)}
+    ${field('จำนวนชั่วโมง', `<input class="inp" name="hours" type="number" step="0.5" min="0" value="${esc(w.hours)}">`)}
+    ${field('สถานะ', `<select class="sel" name="status">${Object.keys(STATUS).map(s=>`<option ${w.status===s?'selected':''}>${s}</option>`).join('')}</select>`)}
+    ${field('กลุ่มเป้าหมาย/ผู้รับการนิเทศ', `<input class="inp" name="target" value="${esc(w.target)}" placeholder="เช่น ครูผู้สอนคณิตศาสตร์ ป.4-6 จำนวน 25 คน">`)}
+    ${field('สถานศึกษา/สถานที่', `<input class="inp" name="place" value="${esc(w.place)}">`)}
+    ${field('รายละเอียดการดำเนินงาน (Tasks)', `<textarea class="inp" name="detail" placeholder="ขั้นตอน วิธีการ เครื่องมือที่ใช้">${esc(w.detail)}</textarea>`, true)}
+    ${field('ผลลัพธ์ที่เกิดขึ้น (Outcomes)', `<textarea class="inp" name="outcome" placeholder="ผลที่เกิดกับครู ผู้บริหาร สถานศึกษา และผู้เรียน ทั้งเชิงปริมาณและเชิงคุณภาพ">${esc(w.outcome)}</textarea>`, true)}
+    ${field('ลิงก์หลักฐาน', upRow('link', w.link), true)}
+    ${field('ลิงก์ภาพกิจกรรม', upRow('image', w.image, 'image/*'), true)}
+    ${field('เชื่อมโยงประเด็นท้าทาย', `<select class="sel" name="challengeId"><option value="">ไม่เชื่อมโยง</option>${chs.map(c=>`<option value="${c.id}" ${w.challengeId===c.id?'selected':''}>${esc(c.title)}</option>`).join('')}</select>`, true)}
+  </form>
+  <div class="mf"><button class="btn btn-g" onclick="closeModal()">ยกเลิก</button><button class="btn btn-p" onclick="submitWork('${id||''}')">${ic('save')}บันทึก</button></div>`);
+}
+function upRow(name, val, accept){
+  return `<div class="up-row"><input class="inp" name="${name}" value="${esc(val)}" placeholder="วางลิงก์ Google Drive หรือเว็บไซต์"><label class="btn btn-g" style="margin:0">${ic('up')}<span class="hide-m">อัปโหลด</span><input type="file" hidden ${accept?`accept="${accept}"`:''} onchange="upload(this,'${name}')"></label></div>`;
+}
+function upload(inp, name){
+  const file = inp.files[0]; if(!file) return;
+  if(file.size > 10*1024*1024){ toast('ไฟล์ต้องมีขนาดไม่เกิน 10 MB','err'); return; }
+  const r = new FileReader();
+  r.onload = async () => {
+    loading(true,'กำลังอัปโหลดไฟล์');
+    try{
+      const res = await api('uploadFile', {name:file.name, type:file.type, data:String(r.result).split(',')[1]});
+      document.querySelector(`#fm [name="${name}"]`).value = res.url;
+      toast('อัปโหลดไฟล์เรียบร้อย','ok');
+    }catch(e){ toast('อัปโหลดไม่สำเร็จ: '+e,'err'); }
+    loading(false);
+  };
+  r.readAsDataURL(file);
+}
+function formData(){ const o = {}; new FormData($('fm')).forEach((v,k) => o[k] = String(v).trim()); return o; }
+async function submitWork(id){
+  const o = formData();
+  if(!o.indicator || !o.title){ toast('กรุณาเลือกตัวชี้วัดและกรอกชื่องาน','err'); return; }
+  if(o.startDate && o.endDate && o.endDate < o.startDate){ toast('วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่ม','err'); return; }
+  o.aspect = String(aspOf(o.indicator));
+  if(id) o.id = id;
+  loading(true,'กำลังบันทึก');
+  try{
+    const r = await api('saveRecord','WORKS',o);
+    const i = S.works.findIndex(x => x.id === r.id);
+    if(i>=0) S.works[i] = r; else S.works.push(r);
+    closeModal(); buildYears(); go(S.view === 'dash' ? 'dash' : 'works');
+    toast(id?'แก้ไขผลงานเรียบร้อย':'เพิ่มผลงานเรียบร้อย','ok');
+  }catch(e){ toast('บันทึกไม่สำเร็จ: '+e,'err'); }
+  loading(false);
+}
+function delItem(type, id){
+  const it = (type==='WORKS'?S.works:S.challenges).find(x => x.id === id);
+  openModal(`<div class="mh"><h3>ยืนยันการลบ</h3><button class="x" onclick="closeModal()">${ic('x')}</button></div>
+  <div style="padding:22px 24px;line-height:1.6">ต้องการลบรายการ <b>${esc(it&&it.title)}</b> ใช่หรือไม่ ข้อมูลที่ลบแล้วไม่สามารถกู้คืนได้</div>
+  <div class="mf"><button class="btn btn-g" onclick="closeModal()">ยกเลิก</button><button class="btn btn-d" style="background:#dc2626;color:#fff" onclick="doDel('${type}','${id}')">${ic('trash')}ลบ</button></div>`, true);
+}
+async function doDel(type, id){
+  loading(true,'กำลังลบ');
+  try{
+    await api('deleteRecord', type, id);
+    if(type==='WORKS') S.works = S.works.filter(x => x.id !== id);
+    else { S.challenges = S.challenges.filter(x => x.id !== id); }
+    closeModal(); go(S.view); toast('ลบรายการเรียบร้อย','ok');
+  }catch(e){ toast('ลบไม่สำเร็จ: '+e,'err'); }
+  loading(false);
+}
+
+/* ===================== ประเด็นท้าทาย ===================== */
+function vChal(){
+  const cs = chalY();
+  if(!cs.length){ $('view').innerHTML = `<div class="card">${emptyBox('ยังไม่มีประเด็นท้าทายในปีงบประมาณนี้','ประเด็นท้าทายควรสะท้อนระดับการปฏิบัติที่คาดหวังตามวิทยฐานะ: '+(RANKS[S.settings.rank]||''))}</div>`; return; }
+  const blk = (t, v) => v ? `<div class="blk"><b>${t}</b><p>${esc(v)}</p></div>` : '';
+  $('view').innerHTML = `<div class="grid g2">` + cs.map(c => {
+    const linked = S.works.filter(w => w.challengeId === c.id);
+    return `<div class="ccard">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div style="min-width:0"><span class="badge" style="background:var(--a4g)">ประเด็นท้าทาย ปีงบประมาณ ${esc(c.year)}</span><h4>${esc(c.title)}</h4></div>${ring(+c.progress||0)}</div>
+      ${blk('1. สภาพปัญหาของการจัดการเรียนรู้และการจัดการศึกษา', c.problem)}
+      ${blk('2. วิธีการดำเนินการให้บรรลุผล', c.method)}
+      ${blk('3.1 ผลลัพธ์ที่คาดหวัง เชิงปริมาณ', c.expectQuant)}
+      ${blk('3.2 ผลลัพธ์ที่คาดหวัง เชิงคุณภาพ', c.expectQual)}
+      ${blk('ผลที่เกิดขึ้นจริง เชิงปริมาณ', c.resultQuant)}
+      ${blk('ผลที่เกิดขึ้นจริง เชิงคุณภาพ', c.resultQual)}
+      ${linked.length?`<div class="blk"><b>ผลงานที่เชื่อมโยง (${linked.length})</b><p>${linked.map(w=>'ตัวชี้วัด '+esc(w.indicator)+' '+esc(w.title)).join('\n')}</p></div>`:''}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px">
+        <div>${isUrl(c.link)?`<a class="ilink" href="${esc(c.link)}" target="_blank" title="เปิดหลักฐาน">${ic('link')}</a>`:''}</div>
+        <div style="display:flex;gap:6px"><button class="btn btn-g btn-sm" onclick="formChal('${c.id}')">${ic('edit')}แก้ไข</button><button class="btn btn-d btn-sm" onclick="delItem('CHAL','${c.id}')">${ic('trash')}</button></div>
+      </div></div>`;
+  }).join('') + '</div>';
+}
+function formChal(id){
+  const c = id ? S.challenges.find(x => x.id === id) : {year:S.year, progress:0};
+  openModal(`
+  <div class="mh"><h3>${id?'แก้ไขประเด็นท้าทาย':'เพิ่มประเด็นท้าทาย'}</h3><button class="x" onclick="closeModal()">${ic('x')}</button></div>
+  <form id="fm" class="mb" onsubmit="return false">
+    ${field('ประเด็นท้าทาย เรื่อง', `<input class="inp" name="title" required value="${esc(c.title)}">`, true, 1)}
+    ${field('ปีงบประมาณ', `<input class="inp" name="year" type="number" value="${esc(c.year)}">`)}
+    ${field('ความก้าวหน้า (%)', `<div style="display:flex;gap:10px;align-items:center"><input type="range" name="progress" min="0" max="100" step="5" value="${+c.progress||0}" style="flex:1;accent-color:#db2777" oninput="this.nextElementSibling.textContent=this.value+'%'"><b style="font-family:Prompt;width:46px">${+c.progress||0}%</b></div>`)}
+    ${field('1. สภาพปัญหาของการจัดการเรียนรู้และการจัดการศึกษา', `<textarea class="inp" name="problem">${esc(c.problem)}</textarea>`, true)}
+    ${field('2. วิธีการดำเนินการให้บรรลุผล', `<textarea class="inp" name="method">${esc(c.method)}</textarea>`, true)}
+    ${field('3.1 ผลลัพธ์ที่คาดหวัง เชิงปริมาณ', `<textarea class="inp" name="expectQuant">${esc(c.expectQuant)}</textarea>`)}
+    ${field('3.2 ผลลัพธ์ที่คาดหวัง เชิงคุณภาพ', `<textarea class="inp" name="expectQual">${esc(c.expectQual)}</textarea>`)}
+    ${field('ผลที่เกิดขึ้นจริง เชิงปริมาณ', `<textarea class="inp" name="resultQuant">${esc(c.resultQuant)}</textarea>`)}
+    ${field('ผลที่เกิดขึ้นจริง เชิงคุณภาพ', `<textarea class="inp" name="resultQual">${esc(c.resultQual)}</textarea>`)}
+    ${field('ลิงก์หลักฐาน', upRow('link', c.link), true)}
+  </form>
+  <div class="mf"><button class="btn btn-g" onclick="closeModal()">ยกเลิก</button><button class="btn btn-p" onclick="submitChal('${id||''}')">${ic('save')}บันทึก</button></div>`);
+}
+async function submitChal(id){
+  const o = formData();
+  if(!o.title){ toast('กรุณากรอกชื่อประเด็นท้าทาย','err'); return; }
+  if(id) o.id = id;
+  loading(true,'กำลังบันทึก');
+  try{
+    const r = await api('saveRecord','CHAL',o);
+    const i = S.challenges.findIndex(x => x.id === r.id);
+    if(i>=0) S.challenges[i] = r; else S.challenges.push(r);
+    closeModal(); buildYears(); go('chal'); toast('บันทึกประเด็นท้าทายเรียบร้อย','ok');
+  }catch(e){ toast('บันทึกไม่สำเร็จ: '+e,'err'); }
+  loading(false);
+}
+
+/* ===================== ประเมินตนเอง ===================== */
+function vAsm(){
+  if(!S.asm){
+    const sc = S.scores.find(s => String(s.year) === String(S.year));
+    let data = {};
+    try{ data = sc && sc.scores ? JSON.parse(sc.scores) : {}; }catch(e){}
+    S.asm = {lv:data.lv||{}, p2:data.p2||{m:0,a:0,b:0}, note: sc ? sc.note : ''};
+  }
+  const ws = worksY();
+  let rows = '';
+  [1,2,3].forEach(a => {
+    rows += `<tr class="grp"><td colspan="3" style="color:${ASP[a].c}">${ASP[a].short} ${ASP[a].name}</td></tr>`;
+    S.indicators.filter(i => Number(i.aspect) === a).forEach(i => {
+      const n = ws.filter(w => String(w.indicator) === String(i.code)).length;
+      rows += `<tr><td style="width:60%"><b style="font-family:Prompt">${esc(i.code)}</b> ${esc(i.name)}</td><td class="hide-m" style="text-align:center"><span class="ev ${n?'ok':''}">${n} หลักฐาน</span></td><td>${lvlBtns('lv',i.code,S.asm.lv[i.code])}</td></tr>`;
+    });
+  });
+  const p2 = [['m','วิธีดำเนินการ (20 คะแนน)'],['a','ผลลัพธ์การเรียนรู้ของผู้เรียน เชิงปริมาณ (10 คะแนน)'],['b','ผลลัพธ์การเรียนรู้ของผู้เรียน เชิงคุณภาพ (10 คะแนน)']];
+  $('view').innerHTML = `<div class="grid asm-wrap" style="grid-template-columns:1fr 320px;align-items:start">
+    <div>
+      <div class="card" style="margin-bottom:16px;overflow-x:auto"><div class="sec-h"><h3>ส่วนที่ 1 ข้อตกลงตามมาตรฐานตำแหน่ง (60 คะแนน)</h3></div>
+        <table class="asm-table"><thead><tr><th>ตัวชี้วัด</th><th class="hide-m" style="text-align:center">หลักฐาน</th><th>ระดับคุณภาพ</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="card" style="margin-bottom:16px"><div class="sec-h"><h3>ส่วนที่ 2 ประเด็นท้าทาย (40 คะแนน)</h3></div>
+        <table class="asm-table"><tbody>${p2.map(p=>`<tr><td style="width:60%">${p[1]}</td><td>${lvlBtns('p2',p[0],S.asm.p2[p[0]])}</td></tr>`).join('')}</tbody></table></div>
+      <div class="card"><label class="l">บันทึกจุดเด่น จุดที่ควรพัฒนา</label><textarea class="inp" id="asmNote" oninput="S.asm.note=this.value">${esc(S.asm.note)}</textarea></div>
+    </div>
+    <div class="card score-box" id="scoreBox"></div></div>`;
+  calcAsm();
+}
+function lvlBtns(grp, key, val){
+  return `<div class="lvl">${[1,2,3,4].map(v => `<button type="button" data-v="${v}" class="${+val===v?'on':''}" onclick="setLv('${grp}','${key}',${v},this)">${v}</button>`).join('')}</div>`;
+}
+function setLv(grp, key, v, el){
+  S.asm[grp][key] = v;
+  el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === v));
+  calcAsm();
+}
+function asmCalc(){
+  const n = S.indicators.length || 15;
+  const sum = S.indicators.reduce((a,i) => a + (+S.asm.lv[i.code]||0), 0);
+  const p1 = sum / (n*4) * 60;
+  const p = S.asm.p2;
+  const p2 = (+p.m||0)*5 + (+p.a||0)*2.5 + (+p.b||0)*2.5;
+  const done = S.indicators.filter(i => S.asm.lv[i.code]).length;
+  return {p1, p2, total:p1+p2, done, n, p2done:['m','a','b'].filter(k=>p[k]).length};
+}
+function calcAsm(){
+  const r = asmCalc(), f = x => x.toFixed(2);
+  const pass = r.total >= 70;
+  $('scoreBox').innerHTML = `<h3 style="font-size:16px;margin-bottom:12px">สรุปคะแนน ปีงบประมาณ ${esc(S.year)}</h3>
+    <div style="text-align:center;padding:8px 0 4px"><div class="big">${f(r.total)}</div><div style="color:var(--muted);font-size:13px;margin-top:6px">จากคะแนนเต็ม 100</div></div>
+    <div class="kv"><span>ส่วนที่ 1 (${r.done}/${r.n} ตัวชี้วัด)</span><b>${f(r.p1)} / 60</b></div>
+    <div class="kv"><span>ส่วนที่ 2 (${r.p2done}/3 รายการ)</span><b>${f(r.p2)} / 40</b></div>
+    <div class="res ${pass?'pass':'fail'}">${pass?'ผ่านเกณฑ์ (ไม่ต่ำกว่าร้อยละ 70)':'ยังไม่ผ่านเกณฑ์ร้อยละ 70'}</div>
+    <div class="legend"><div><span style="background:#10b981">4</span>ปฏิบัติได้สูงกว่าระดับที่คาดหวัง</div><div><span style="background:#3b82f6">3</span>ปฏิบัติได้ตามระดับที่คาดหวัง</div><div><span style="background:#f59e0b">2</span>ปฏิบัติได้ต่ำกว่าระดับที่คาดหวัง</div><div><span style="background:#ef4444">1</span>ปฏิบัติได้ต่ำกว่าระดับที่คาดหวังมาก</div></div>
+    <button class="btn btn-p" style="width:100%;margin-top:16px" onclick="saveAsm()">${ic('save')}บันทึกผลการประเมินตนเอง</button>`;
+}
+async function saveAsm(){
+  const r = asmCalc();
+  const rec = {year:S.year, scores:JSON.stringify({lv:S.asm.lv, p2:S.asm.p2}), part1:r.p1.toFixed(2), part2:r.p2.toFixed(2), total:r.total.toFixed(2), result:r.total>=70?'ผ่าน':'ไม่ผ่าน', note:S.asm.note||''};
+  loading(true,'กำลังบันทึก');
+  try{
+    const s = await api('saveScore', rec);
+    const i = S.scores.findIndex(x => String(x.year) === String(s.year));
+    if(i>=0) S.scores[i] = s; else S.scores.push(s);
+    toast('บันทึกผลการประเมินตนเองเรียบร้อย','ok');
+  }catch(e){ toast('บันทึกไม่สำเร็จ: '+e,'err'); }
+  loading(false);
+}
+
+/* ===================== รายงาน ===================== */
+function vRep(){
+  const st = S.settings, ws = worksY(), cs = chalY();
+  const sc = S.scores.find(s => String(s.year) === String(S.year));
+  let body = '';
+  [1,2,3].forEach(a => {
+    body += `<h3 style="background:${ASP[a].g}">${ASP[a].short} ${ASP[a].name}</h3>`;
+    S.indicators.filter(i => Number(i.aspect) === a).forEach(i => {
+      const list = ws.filter(w => String(w.indicator) === String(i.code)).sort((x,y)=>String(x.startDate).localeCompare(String(y.startDate)));
+      body += `<p style="margin-top:12px"><b>ตัวชี้วัด ${esc(i.code)} ${esc(i.name)}</b></p>`;
+      body += list.length ? `<table><thead><tr><th style="width:5%">ที่</th><th style="width:30%">งาน/กิจกรรม</th><th style="width:16%">ระยะเวลา</th><th>ผลลัพธ์ (Outcomes)</th><th style="width:12%">หลักฐาน</th></tr></thead><tbody>${list.map((w,k)=>`<tr><td>${k+1}</td><td>${esc(w.title)}${w.target?`<br><small style="color:#6b7280">${esc(w.target)}</small>`:''}</td><td>${range(w.startDate,w.endDate)}</td><td>${nl(w.outcome)}</td><td>${isUrl(w.link)?`<a href="${esc(w.link)}" target="_blank">เปิดดู</a>`:''}${isUrl(w.image)?` <a href="${esc(w.image)}" target="_blank">ภาพ</a>`:''}</td></tr>`).join('')}</tbody></table>`
+        : `<p style="color:#b91c1c;font-size:14px;margin-bottom:6px">ยังไม่มีหลักฐาน</p>`;
+    });
+  });
+  const chHtml = cs.length ? cs.map(c => `<table class="info"><tr><td>ประเด็นท้าทาย เรื่อง</td><td>${esc(c.title)}</td></tr><tr><td>1. สภาพปัญหา</td><td>${nl(c.problem)}</td></tr><tr><td>2. วิธีการดำเนินการ</td><td>${nl(c.method)}</td></tr><tr><td>3.1 ผลลัพธ์ที่คาดหวัง เชิงปริมาณ</td><td>${nl(c.expectQuant)}</td></tr><tr><td>3.2 ผลลัพธ์ที่คาดหวัง เชิงคุณภาพ</td><td>${nl(c.expectQual)}</td></tr><tr><td>ผลที่เกิดขึ้นจริง เชิงปริมาณ</td><td>${nl(c.resultQuant)}</td></tr><tr><td>ผลที่เกิดขึ้นจริง เชิงคุณภาพ</td><td>${nl(c.resultQual)}</td></tr><tr><td>ความก้าวหน้า</td><td>ร้อยละ ${esc(c.progress||0)}</td></tr></table>`).join('') : '<p>ยังไม่ได้บันทึกประเด็นท้าทาย</p>';
+  $('view').innerHTML = `<div class="no-print" style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn btn-p" onclick="window.print()">${ic('print')}พิมพ์/บันทึก PDF</button></div>
+  <div class="rep">
+    <h2>รายงานผลการพัฒนางานตามข้อตกลง (PA)</h2>
+    <p class="sub">ตำแหน่งศึกษานิเทศก์ ปีงบประมาณ ${esc(S.year)}</p>
+    <table class="info">
+      <tr><td>ชื่อ-สกุล</td><td>${esc(st.name)}</td></tr>
+      <tr><td>ตำแหน่ง/วิทยฐานะ</td><td>${esc(st.position)} ${st.rank&&st.rank!=='ไม่มีวิทยฐานะ'?'วิทยฐานะ'+esc(st.rank):''} ${st.positionNo?'ตำแหน่งเลขที่ '+esc(st.positionNo):''}</td></tr>
+      <tr><td>หน่วยงานการศึกษา</td><td>${esc(st.agency)}</td></tr>
+      <tr><td>ภาระงาน</td><td>${esc(st.workload)}</td></tr>
+      <tr><td>ระดับการปฏิบัติที่คาดหวัง</td><td>${esc(RANKS[st.rank]||'')}</td></tr>
+      <tr><td>จำนวนผลงานที่บันทึก</td><td>${ws.length} รายการ ครอบคลุม ${S.indicators.filter(i=>ws.some(w=>String(w.indicator)===String(i.code))).length} จาก ${S.indicators.length} ตัวชี้วัด</td></tr>
+      ${sc?`<tr><td>ผลการประเมินตนเอง</td><td>ส่วนที่ 1 ${esc(sc.part1)} คะแนน ส่วนที่ 2 ${esc(sc.part2)} คะแนน รวม ${esc(sc.total)} คะแนน (${esc(sc.result)})</td></tr>`:''}
+    </table>
+    <h2 style="text-align:left;font-size:18px;margin-top:22px">ส่วนที่ 1 ผลการพัฒนางานตามมาตรฐานตำแหน่ง</h2>
+    ${body}
+    <h2 style="text-align:left;font-size:18px;margin-top:26px">ส่วนที่ 2 ผลการพัฒนางานที่เสนอเป็นประเด็นท้าทาย</h2>
+    ${chHtml}
+    ${sc&&sc.note?`<p style="margin-top:12px"><b>จุดเด่น จุดที่ควรพัฒนา</b><br>${nl(sc.note)}</p>`:''}
+    <div style="margin-top:50px;text-align:center;margin-left:50%">ลงชื่อ ......................................................<br>(${esc(st.name)||'......................................................'})<br>${esc(st.position)} ${st.rank&&st.rank!=='ไม่มีวิทยฐานะ'?'วิทยฐานะ'+esc(st.rank):''}</div>
+  </div>`;
+}
+
+/* ===================== ตั้งค่า ===================== */
+function vSet(){
+  const s = S.settings;
+  const inp = (k, lab, ph) => field(lab, `<input class="inp" name="${k}" value="${esc(s[k])}" placeholder="${ph||''}">`);
+  $('view').innerHTML = `
+  <div class="card" style="margin-bottom:18px"><div class="sec-h"><h3>ข้อมูลผู้จัดทำข้อตกลง</h3></div>
+    <form id="fs" class="grid g2" onsubmit="return false">
+      ${inp('name','ชื่อ-สกุล','เช่น นายสมชาย ใจดี')}
+      ${inp('position','ตำแหน่ง')}
+      ${field('วิทยฐานะ', `<select class="sel" name="rank">${Object.keys(RANKS).map(r=>`<option ${s.rank===r?'selected':''}>${r}</option>`).join('')}</select>`)}
+      ${inp('positionNo','ตำแหน่งเลขที่')}
+      ${inp('agency','หน่วยงานการศึกษา','เช่น สพป.นครศรีธรรมราช เขต 1')}
+      ${field('ภาระงาน', `<select class="sel" name="workload">${['เต็มเวลา','ไม่เต็มเวลา'].map(r=>`<option ${s.workload===r?'selected':''}>${r}</option>`).join('')}</select>`)}
+      ${inp('supervisor','ผู้บังคับบัญชา')}
+      ${inp('fiscalYear','ปีงบประมาณปัจจุบัน')}
+      ${field('รหัสโฟลเดอร์ Google Drive เก็บไฟล์หลักฐาน', `<input class="inp" name="folderId" value="${esc(s.folderId)}" placeholder="เว้นว่างไว้ ระบบจะสร้างให้อัตโนมัติเมื่ออัปโหลดครั้งแรก">`)}
+    </form>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn btn-p" onclick="submitSet()">${ic('save')}บันทึกข้อมูล</button></div>
+  </div>
+  <div class="card"><div class="sec-h"><h3>รายการตัวชี้วัด (PA 2/ศน.)</h3><button class="btn btn-g btn-sm" onclick="addIndRow()">${ic('plus')}เพิ่มแถว</button></div>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:12px">ปรับถ้อยคำตัวชี้วัดให้ตรงกับแบบประเมินของวิทยฐานะที่ดำรงอยู่ได้ รหัสตัวชี้วัดใช้เชื่อมโยงกับผลงานที่บันทึกไว้ หากเปลี่ยนรหัส ผลงานเดิมจะไม่ผูกกับตัวชี้วัดใหม่</p>
+    <div style="overflow-x:auto"><table class="asm-table" id="indTbl"><thead><tr><th style="width:80px">รหัส</th><th style="width:110px">ด้าน</th><th>ตัวชี้วัด</th><th>ตัวอย่างหลักฐาน</th><th></th></tr></thead><tbody>${S.indicators.map(indRow).join('')}</tbody></table></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn btn-p" onclick="submitInd()">${ic('save')}บันทึกตัวชี้วัด</button></div>
+  </div>`;
+}
+function indRow(i){
+  i = i || {code:'',aspect:1,name:'',hint:''};
+  return `<tr><td><input class="inp" data-k="code" value="${esc(i.code)}"></td><td><select class="sel" data-k="aspect">${[1,2,3].map(a=>`<option value="${a}" ${+i.aspect===a?'selected':''}>${ASP[a].short}</option>`).join('')}</select></td><td style="min-width:240px"><textarea class="inp" data-k="name" style="min-height:60px">${esc(i.name)}</textarea></td><td style="min-width:200px"><textarea class="inp" data-k="hint" style="min-height:60px">${esc(i.hint)}</textarea></td><td><button class="btn btn-d btn-sm" onclick="this.closest('tr').remove()">${ic('trash')}</button></td></tr>`;
+}
+function addIndRow(){ document.querySelector('#indTbl tbody').insertAdjacentHTML('beforeend', indRow()); }
+async function submitSet(){
+  const o = {}; new FormData($('fs')).forEach((v,k) => o[k] = String(v).trim());
+  loading(true,'กำลังบันทึก');
+  try{ S.settings = await api('saveSettings', o); buildYears(); toast('บันทึกข้อมูลเรียบร้อย','ok'); }
+  catch(e){ toast('บันทึกไม่สำเร็จ: '+e,'err'); }
+  loading(false);
+}
+async function submitInd(){
+  const list = [...document.querySelectorAll('#indTbl tbody tr')].map(tr => {
+    const o = {}; tr.querySelectorAll('[data-k]').forEach(el => o[el.dataset.k] = el.value.trim()); return o;
+  }).filter(o => o.code && o.name);
+  const codes = list.map(o => o.code);
+  if(new Set(codes).size !== codes.length){ toast('รหัสตัวชี้วัดซ้ำกัน กรุณาตรวจสอบ','err'); return; }
+  loading(true,'กำลังบันทึก');
+  try{ S.indicators = await api('saveIndicators', list); vSet(); toast('บันทึกตัวชี้วัดเรียบร้อย','ok'); }
+  catch(e){ toast('บันทึกไม่สำเร็จ: '+e,'err'); }
+  loading(false);
+}
+
+/* ===================== Modal ===================== */
+function openModal(html, small){ const m = $('modal'); m.className = 'modal'+(small?' sm':''); m.innerHTML = html; $('ov').classList.add('show'); document.body.style.overflow='hidden'; }
+function closeModal(){ $('ov').classList.remove('show'); document.body.style.overflow=''; }
+$('ov').addEventListener('click', e => { if(e.target.id === 'ov') closeModal(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+
+/* ===================== ข้อมูลจำลอง (ใช้เมื่อเปิดไฟล์นอก Apps Script เท่านั้น) ===================== */
+const MOCK = (() => {
+  const yr = '2570';
+  const D = {
+    settings:{name:'นายตัวอย่าง ทดสอบระบบ', position:'ศึกษานิเทศก์', rank:'ชำนาญการพิเศษ', positionNo:'', agency:'สำนักงานเขตพื้นที่การศึกษาประถมศึกษา', workload:'เต็มเวลา', supervisor:'', fiscalYear:yr, folderId:''},
+    indicators:[
+      ['1.1',1,'ออกแบบ จัดทำแผนการนิเทศการศึกษา'],['1.2',1,'คัดสรร สร้าง พัฒนา สื่อ นวัตกรรมและเทคโนโลยี'],['1.3',1,'ปฏิบัติการนิเทศ'],['1.4',1,'การพัฒนางานวิชาการ'],['1.5',1,'ประสานงานกับหน่วยงาน สถานประกอบการ'],['1.6',1,'ติดตามและประเมินผลการจัดการศึกษา'],['1.7',1,'รายงานผลการนิเทศ'],
+      ['2.1',2,'วางแผนการส่งเสริม สนับสนุน และพัฒนาการจัดการศึกษา'],['2.2',2,'เสริมสร้างความเข้มแข็งให้กับสถานศึกษา/หน่วยงานการศึกษา'],['2.3',2,'ติดตามประเมินผลการส่งเสริม สนับสนุนการจัดการศึกษา'],['2.4',2,'จัดทำรายงานสารสนเทศ'],
+      ['3.1',3,'พัฒนาตนเองให้มีความรู้ ความสามารถ ทักษะ และสมรรถนะทางวิชาชีพศึกษานิเทศก์'],['3.2',3,'เข้าร่วมแลกเปลี่ยนเรียนรู้ทางวิชาชีพ เพื่อพัฒนาการจัดการเรียนรู้และการจัดการศึกษา'],['3.3',3,'นำความรู้ ความสามารถ ทักษะที่ได้จากการพัฒนาตนเองและวิชาชีพมาใช้ในการพัฒนาการจัดการเรียนรู้และคุณภาพผู้เรียน'],['3.4',3,'เผยแพร่องค์ความรู้ด้านการนิเทศ การจัดการเรียนรู้ และการจัดการศึกษา และบริการวิชาการ']
+    ].map(r => ({code:r[0], aspect:r[1], name:r[2], hint:''})),
+    works:[
+      {id:'W1',year:yr,aspect:'1',indicator:'1.1',title:'จัดทำแผนการนิเทศการจัดการเรียนรู้เชิงรุก ปีงบประมาณ 2570',category:'แผนการนิเทศ',startDate:'2026-10-05',endDate:'2026-10-20',hours:'12',target:'สถานศึกษาในความรับผิดชอบ 18 โรง',place:'สำนักงานเขตพื้นที่การศึกษา',detail:'',outcome:'ได้แผนการนิเทศที่สอดคล้องกับสภาพปัญหาของสถานศึกษา 1 ฉบับ',link:'https://drive.google.com',image:'',status:'เสร็จสิ้น',challengeId:'C1',createdAt:'2026-10-20',updatedAt:'2026-10-20 10:00:00'},
+      {id:'W2',year:yr,aspect:'1',indicator:'1.3',title:'นิเทศ ติดตาม การจัดการเรียนรู้คณิตศาสตร์ เครือข่ายที่ 1',category:'บันทึกการนิเทศ',startDate:'2026-11-10',endDate:'2026-11-12',hours:'18',target:'ครูคณิตศาสตร์ ป.4-6 จำนวน 24 คน',place:'โรงเรียนในเครือข่ายที่ 1',detail:'',outcome:'ครูร้อยละ 85 ออกแบบกิจกรรมการเรียนรู้เชิงรุกได้ตามแผน',link:'https://drive.google.com',image:'https://drive.google.com',status:'เสร็จสิ้น',challengeId:'C1',createdAt:'2026-11-12',updatedAt:'2026-11-12 15:00:00'},
+      {id:'W3',year:yr,aspect:'2',indicator:'2.4',title:'จัดทำ Dashboard สารสนเทศข้อมูลนักเรียน',category:'รายงานสารสนเทศ',startDate:'2026-11-01',endDate:'2026-11-15',hours:'20',target:'ผู้บริหารและบุคลากรในสำนักงานเขต',place:'',detail:'',outcome:'มีระบบรายงานข้อมูลนักเรียนที่ใช้ประกอบการตัดสินใจ',link:'',image:'',status:'กำลังดำเนินการ',challengeId:'',createdAt:'2026-11-15',updatedAt:'2026-11-15 09:00:00'},
+      {id:'W4',year:yr,aspect:'3',indicator:'3.1',title:'อบรมหลักสูตรการนิเทศแบบ Coaching and Mentoring',category:'การอบรม/พัฒนาตนเอง',startDate:'2026-11-20',endDate:'2026-11-21',hours:'12',target:'',place:'ออนไลน์',detail:'',outcome:'ได้รับวุฒิบัตรและนำแนวคิดไปปรับใช้ในการนิเทศ',link:'https://drive.google.com',image:'',status:'เสร็จสิ้น',challengeId:'',createdAt:'2026-11-21',updatedAt:'2026-11-21 16:00:00'}
+    ],
+    challenges:[{id:'C1',year:yr,title:'การพัฒนาครูในการจัดการเรียนรู้เชิงรุกด้วยกระบวนการ Coaching เพื่อยกระดับผลสัมฤทธิ์คณิตศาสตร์',problem:'ผลการทดสอบระดับชาติวิชาคณิตศาสตร์ต่ำกว่าระดับประเทศ',method:'ศึกษาสภาพปัญหา ออกแบบรูปแบบการนิเทศ ปฏิบัติการนิเทศ ประเมินผลและสะท้อนผล',expectQuant:'ครูร้อยละ 80 จัดการเรียนรู้เชิงรุกได้',expectQual:'ผู้เรียนมีทักษะการคิดแก้ปัญหาทางคณิตศาสตร์สูงขึ้น',resultQuant:'',resultQual:'',progress:'40',link:'',createdAt:'',updatedAt:''}],
+    scores:[]
+  };
+  let seq = 10;
+  return {
+    getInitialData:() => JSON.parse(JSON.stringify(D)),
+    saveRecord:(t, r) => { const arr = t==='WORKS'?D.works:D.challenges; if(!r.id) r.id=(t==='WORKS'?'W':'C')+(++seq); r.updatedAt=new Date().toISOString().replace('T',' ').slice(0,19); const i=arr.findIndex(x=>x.id===r.id); if(i>=0) arr[i]=r; else arr.push(r); return r; },
+    deleteRecord:(t, id) => { if(t==='WORKS') D.works=D.works.filter(x=>x.id!==id); else D.challenges=D.challenges.filter(x=>x.id!==id); return id; },
+    saveSettings:o => Object.assign(D.settings, o),
+    saveIndicators:l => (D.indicators = l.map(x=>({...x, aspect:+x.aspect}))),
+    saveScore:r => r,
+    uploadFile:f => ({url:'https://drive.google.com/file/d/ตัวอย่าง', name:f.name})
+  };
+})();
+
+init();
+</script>
+</body>
+</html>
