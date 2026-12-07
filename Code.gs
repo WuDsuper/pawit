@@ -97,6 +97,9 @@ function doGet(e) {
 function doPost(e) {
   try {
     const req = JSON.parse(e.postData.contents || '{}');
+    if (req.action === 'getPublicData') {
+      return json_({ ok: true, data: getPublicData() });
+    }
     if (req.action === 'login') {
       checkPassword_(req.token);
       return json_({ ok: true, data: true });
@@ -158,6 +161,25 @@ function getInitialData() {
     works: readAll_('WORKS'),
     challenges: readAll_('CHAL'),
     scores: readAll_('SCORE')
+  };
+}
+
+/** ข้อมูลสำหรับหน้าแดชบอร์ดสาธารณะ ไม่ต้องใช้รหัสผ่าน ไม่รวมผลการประเมินตนเองและการตั้งค่าระบบ */
+function getPublicData() {
+  setup();
+  const s = getSettings_();
+  const pick = function (o, keys) { const r = {}; keys.forEach(function (k) { r[k] = o[k] || ''; }); return r; };
+  return {
+    profile: pick(s, ['name', 'position', 'rank', 'agency', 'fiscalYear']),
+    indicators: readAll_('IND').map(function (r) { r.aspect = Number(r.aspect); return r; }),
+    works: readAll_('WORKS').map(function (w) {
+      return pick(w, ['id', 'year', 'indicator', 'title', 'category', 'startDate', 'endDate', 'hours',
+        'target', 'place', 'detail', 'outcome', 'link', 'image', 'status', 'challengeId']);
+    }),
+    challenges: readAll_('CHAL').map(function (c) {
+      return pick(c, ['id', 'year', 'title', 'problem', 'method', 'expectQuant', 'expectQual',
+        'resultQuant', 'resultQual', 'progress', 'link']);
+    })
   };
 }
 
