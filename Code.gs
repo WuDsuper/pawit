@@ -79,6 +79,9 @@ const DEFAULT_FOLDER_ID = '1Hu4egFGM04TXUf4A6BQkRU6NctcogU5_';
 /** รหัสผ่านเริ่มต้น ควรเปลี่ยนในหน้าตั้งค่าของระบบหลังติดตั้ง */
 const DEFAULT_PASSWORD = '123456';
 
+/** รหัสสำหรับเปลี่ยนปีงบประมาณในหน้าแดชบอร์ดสาธารณะ (กำหนดค่าแทนได้ที่ Script Property ชื่อ VIEW_CODE) */
+const DEFAULT_VIEW_CODE = '4746';
+
 const ACTIONS = {
   getInitialData: getInitialData,
   saveRecord: saveRecord,
@@ -98,7 +101,7 @@ function doPost(e) {
   try {
     const req = JSON.parse(e.postData.contents || '{}');
     if (req.action === 'getPublicData') {
-      return json_({ ok: true, data: getPublicData() });
+      return json_({ ok: true, data: getPublicData(req.code) });
     }
     if (req.action === 'login') {
       checkPassword_(req.token);
@@ -164,19 +167,33 @@ function getInitialData() {
   };
 }
 
-/** ข้อมูลสำหรับหน้าแดชบอร์ดสาธารณะ ไม่ต้องใช้รหัสผ่าน ไม่รวมผลการประเมินตนเองและการตั้งค่าระบบ */
-function getPublicData() {
+/**
+ * ข้อมูลสำหรับหน้าแดชบอร์ดสาธารณะ ไม่ต้องใช้รหัสผ่าน ไม่รวมผลการประเมินตนเองและการตั้งค่าระบบ
+ * แสดงเฉพาะปีงบประมาณปัจจุบัน หากส่งรหัสดูข้อมูลถูกต้องจะได้ข้อมูลทุกปี
+ */
+function getPublicData(code) {
   setup();
   const s = getSettings_();
+  const fy = String(s.fiscalYear || currentFiscalYear_());
+  const viewCode = PropertiesService.getScriptProperties().getProperty('VIEW_CODE') || DEFAULT_VIEW_CODE;
+  const unlocked = String(code || '') === viewCode;
   const pick = function (o, keys) { const r = {}; keys.forEach(function (k) { r[k] = o[k] || ''; }); return r; };
+  const works = readAll_('WORKS');
+  const chals = readAll_('CHAL');
+  const years = {};
+  years[fy] = true;
+  works.concat(chals).forEach(function (r) { if (r.year) years[String(r.year)] = true; });
+  const inYear = function (r) { return unlocked || String(r.year) === fy; };
   return {
     profile: pick(s, ['name', 'position', 'rank', 'agency', 'fiscalYear']),
+    years: Object.keys(years).sort().reverse(),
+    unlocked: unlocked,
     indicators: readAll_('IND').map(function (r) { r.aspect = Number(r.aspect); return r; }),
-    works: readAll_('WORKS').map(function (w) {
+    works: works.filter(inYear).map(function (w) {
       return pick(w, ['id', 'year', 'indicator', 'title', 'category', 'startDate', 'endDate', 'hours',
         'target', 'place', 'detail', 'outcome', 'link', 'image', 'status', 'challengeId']);
     }),
-    challenges: readAll_('CHAL').map(function (c) {
+    challenges: chals.filter(inYear).map(function (c) {
       return pick(c, ['id', 'year', 'title', 'problem', 'method', 'expectQuant', 'expectQual',
         'resultQuant', 'resultQual', 'progress', 'link']);
     })
